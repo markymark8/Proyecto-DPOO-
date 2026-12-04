@@ -81,6 +81,56 @@ public void setSocio(Socio socio) {
 public void setEmpleado(Empleado empleado) {
     this.empleado = empleado;
 }
+
+public record ResumenCobro(
+	    String seccion,
+	    double subtotal,
+	    double impuesto,
+	    double propina,
+	    int puntosRedimidos
+	) {
+	}
+
+	private ResumenCobro resumenCobro;
+	
+	
+	protected void registrarResumenCobro(String seccion, double subtotal,
+            double impuesto, double propina,
+            int puntosRedimidos) {
+if (resumenCobro != null) {
+throw new IllegalStateException(
+"Esta venta ya tiene un resumen de cobro."
+);
+}
+
+resumenCobro = new ResumenCobro(
+seccion, subtotal, impuesto, propina, puntosRedimidos
+);
+}
+
+public ResumenCobro getResumenCobro() {
+return resumenCobro;
+}
+
+public static venta restaurar(Date fecha, double totalPagado,
+        double descuento, int puntosGanados,
+        Socio socio, Empleado empleado,
+        ResumenCobro resumen) {
+
+venta compra = new venta(
+fecha, totalPagado, descuento, puntosGanados, socio, empleado
+);
+
+compra.registrarResumenCobro(
+resumen.seccion(),
+resumen.subtotal(),
+resumen.impuesto(),
+resumen.propina(),
+resumen.puntosRedimidos()
+);
+
+return compra;
+}
 	
 
 }

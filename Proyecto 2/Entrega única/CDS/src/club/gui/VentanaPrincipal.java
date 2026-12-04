@@ -17,6 +17,9 @@ import club.modelo.usuarios.Administrador;
 import club.modelo.usuarios.Socio;
 import club.modelo.usuarios.Empleado;
 import club.modelo.usuarios.Entrenador;
+import java.nio.file.Files;
+import club.persistencia.RepositorioUsuarios;
+
 
 public class VentanaPrincipal extends JFrame {
 
@@ -34,12 +37,16 @@ public class VentanaPrincipal extends JFrame {
 		super("Club Deportivo Séneca");
 		club = new ClubSeneca();
 
-		ArranqueClub.registrarUsuarios(club);
+		boolean primerInicio = Files.notExists(DATOS.resolve("usuarios.csv"));
 
-		try {
-			club.cargar(DATOS);
-		} catch (ReglaDeNegocioException e) {
-			JOptionPane.showMessageDialog(this, "No se pudieron cargar los datos: " + e.getMessage());
+		if (primerInicio) {
+		    ArranqueClub.registrarUsuarios(club);
+		}
+
+		club.cargar(DATOS);
+
+		if (primerInicio) {
+		    RepositorioUsuarios.guardar(DATOS, club);
 		}
 
 		setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -112,6 +119,18 @@ public class VentanaPrincipal extends JFrame {
 	}
 
 	public static void main(String[] args) {
-		javax.swing.SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
+	    javax.swing.SwingUtilities.invokeLater(() -> {
+	        try {
+	            VentanaPrincipal ventana = new VentanaPrincipal();
+	            ventana.setVisible(true);
+	        } catch (RuntimeException e) {
+	            JOptionPane.showMessageDialog(
+	                    null,
+	                    "No se pudo iniciar el club: " + e.getMessage(),
+	                    "Error al cargar los datos",
+	                    JOptionPane.ERROR_MESSAGE
+	            );
+	        }
+	    });
 	}
 }

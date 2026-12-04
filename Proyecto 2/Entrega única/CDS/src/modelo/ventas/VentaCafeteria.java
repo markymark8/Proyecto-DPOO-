@@ -14,6 +14,7 @@ public class VentaCafeteria extends venta {
 	
 	private double impuestoConsumo;
 	private double propina;
+	private Double propinaEnPesos;
 	private ArrayList<ProductoCafeteria> productos;
 	private ArrayList<Integer> cantidades;
 	private boolean confirmada;
@@ -90,7 +91,27 @@ public double calcularImpuestoConsumo() {
 }
 
 public double calcularPropina() {
+    if (propinaEnPesos != null) {
+        return propinaEnPesos;
+    }
+
     return calcularSubtotal() * propina;
+}
+
+public void fijarPropinaEnPesos(double monto) {
+    if (confirmada) {
+        throw new ReglaDeNegocioException(
+            "No se puede modificar una venta confirmada."
+        );
+    }
+
+    if (!Double.isFinite(monto) || monto < 0) {
+        throw new ReglaDeNegocioException(
+            "La propina debe ser un valor válido mayor o igual a cero."
+        );
+    }
+
+    this.propinaEnPesos = monto;
 }
 
 public double calcularTotal() {
@@ -115,6 +136,30 @@ public void setPropina(double nuevaPropina) {
     }
 
     this.propina = nuevaPropina;
+    this.propina = nuevaPropina;
+    this.propinaEnPesos = null;
+}
+
+public double calcularTotalFinal(Comprador comprador, int puntosUsar) {
+    if (comprador == null) {
+        throw new ReglaDeNegocioException("El comprador no puede ser nulo.");
+    }
+
+    if (puntosUsar < 0 || puntosUsar > comprador.getPuntosFidelidad()) {
+        throw new ReglaDeNegocioException(
+            "Los puntos a usar deben estar entre cero y tu saldo disponible."
+        );
+    }
+
+    double total = calcularTotal();
+
+    if (puntosUsar > total) {
+        throw new ReglaDeNegocioException(
+            "Los puntos superan el valor de la compra."
+        );
+    }
+
+    return total - puntosUsar;
 }
 
 
@@ -152,18 +197,7 @@ if (contieneSnack && !alergenosInformados) {
 
     
 
-    if (puntosUsar < 0 ||
-        puntosUsar > comprador.getPuntosFidelidad()) {
-        throw new ReglaDeNegocioException(
-            "Cantidad de puntos invalida");
-    }
-
-    double totalVenta = calcularTotal();
-
-    if (puntosUsar > totalVenta) {
-        throw new ReglaDeNegocioException(
-            "Los puntos superan el valor de la compra");
-    }
+double totalFinal = calcularTotalFinal(comprador, puntosUsar);
 
 
     for (int i = 0; i < productos.size(); i++) {
@@ -185,7 +219,6 @@ if (contieneSnack && !alergenosInformados) {
     }
 
 
-    double totalFinal = totalVenta - puntosUsar;
 
 
     for (int i = 0; i < productos.size(); i++) {
@@ -216,7 +249,13 @@ if (contieneSnack && !alergenosInformados) {
     	((Empleado) comprador).agregarVenta(this);
     }
 
-
+    registrarResumenCobro(
+    	    "Cafetería",
+    	    calcularSubtotal(),
+    	    calcularImpuestoConsumo(),
+    	    calcularPropina(),
+    	    puntosUsar
+    	);
     confirmada = true;
 }
 

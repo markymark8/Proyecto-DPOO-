@@ -3,6 +3,11 @@ package club.modelo.usuarios;
 import club.servicios.ReglaDeNegocioException;
 import java.util.ArrayList;
 import modelo.ventas.venta;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 
 public class Empleado extends Usuario implements Comprador {
 
@@ -140,6 +145,60 @@ if (puntos < 0) {
     public ArrayList<venta> getVentas() {
         return ventas;
     }
+    
+    public void solicitarCambioTurno(Turno turno, Administrador administrador,
+            LocalDate nuevaFecha, LocalTime nuevoInicio,
+            LocalTime nuevoFin) {
+
+if (turno == null || !getTurnos().contains(turno)) {
+throw new ReglaDeNegocioException(
+"Selecciona uno de tus turnos."
+);
+}
+
+if (administrador == null) {
+throw new ReglaDeNegocioException(
+"Se necesita un administrador para recibir la solicitud."
+);
+}
+
+if (nuevaFecha == null || nuevoInicio == null || nuevoFin == null) {
+throw new ReglaDeNegocioException(
+"Completa la fecha, la hora de inicio y la hora de finalización."
+);
+}
+
+DateTimeFormatter formatoHora = DateTimeFormatter.ofPattern("HH:mm");
+String horaInicio = nuevoInicio.format(formatoHora);
+String horaFinal = nuevoFin.format(formatoHora);
+
+if (horaInicio.compareTo(horaFinal) >= 0) {
+throw new ReglaDeNegocioException(
+"La hora de inicio debe ser anterior a la hora de finalización."
+);
+}
+
+ZoneId zona = ZoneId.systemDefault();
+LocalDate fechaActual = new Date(turno.getFecha().getTime())
+.toInstant().atZone(zona).toLocalDate();
+
+if (nuevaFecha.equals(fechaActual)
+&& horaInicio.equals(turno.getHoraInicio())
+&& horaFinal.equals(turno.getHoraFinal())) {
+throw new ReglaDeNegocioException(
+"Cambia la fecha o el horario antes de enviar la solicitud."
+);
+}
+
+Date fechaSolicitada = Date.from(nuevaFecha.atStartOfDay(zona).toInstant());
+
+cambioTurno solicitud = new cambioTurno(
+new Date(), turno, administrador, fechaSolicitada, horaInicio, horaFinal
+);
+
+agregarCambioTurno(solicitud);
+administrador.agregarCambioTurno(solicitud);
+}
     
     public void agregarVenta(venta nuevaVenta) {
         if (nuevaVenta == null) {
