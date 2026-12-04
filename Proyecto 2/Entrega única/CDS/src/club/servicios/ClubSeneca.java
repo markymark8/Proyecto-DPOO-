@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+import club.persistencia.RepositorioTurnos;
+
 import club.modelo.usuarios.Socio;
 import club.modelo.usuarios.Usuario;
 import club.servicios.ReglaDeNegocioException;
@@ -19,6 +21,8 @@ import club.persistencia.RepositorioIndividual;
 import club.persistencia.RepositorioUsuarios;
 import club.persistencia.RepositorioVentas;
 import club.persistencia.RepositorioMensualidades;
+import club.persistencia.RepositorioCambiosTurno;
+import club.persistencia.RepositorioSugerencias;
 
 public class ClubSeneca {
 
@@ -99,6 +103,9 @@ public class ClubSeneca {
 		if (!java.nio.file.Files.notExists(carpetaDatos.resolve("usuarios.csv"))) {
 		    RepositorioUsuarios.cargar(carpetaDatos, this);
 		}
+		RepositorioTurnos.cargar(carpetaDatos, this);
+		RepositorioCambiosTurno.cargar(carpetaDatos, this);
+		RepositorioSugerencias.cargar(carpetaDatos, this);
 		RepositorioConjunto.cargar(carpetaDatos, this);
 		RepositorioPartidos.cargar(carpetaDatos, this);
 		RepositorioCompetencias.cargar(carpetaDatos, this);
@@ -114,6 +121,9 @@ public class ClubSeneca {
 	// cada uno debería guardar sus propios archivod
 	public void guardar(Path carpetaDatos) {
 		RepositorioUsuarios.guardar(carpetaDatos, this);
+		RepositorioTurnos.guardar(carpetaDatos, this);
+		RepositorioCambiosTurno.guardar(carpetaDatos, this);
+		RepositorioSugerencias.guardar(carpetaDatos, this);
 		RepositorioConjunto.guardar(carpetaDatos, this);
 		RepositorioPartidos.guardar(carpetaDatos, this);
 		RepositorioCompetencias.guardar(carpetaDatos, this);

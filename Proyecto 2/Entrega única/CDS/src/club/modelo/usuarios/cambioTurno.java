@@ -60,6 +60,10 @@ public class cambioTurno {
 	public Date getNuevaFecha() {
 	    return nuevaFecha;
 	}
+	
+	public Date getFecha() {
+	    return fecha;
+	}
 
 	public String getNuevaHoraInicio() {
 	    return nuevaHoraInicio;
