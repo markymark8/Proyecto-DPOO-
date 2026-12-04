@@ -35,17 +35,20 @@ public class ClubSeneca {
 	private final ServicioIndividual servicioIndividual;
 	private final ServicioTorneos servicioTorneos;
 	private final ServicioInscripcion servicioInscripcion;
+	private final ServicioEstadisticas servicioEstadisticas;
 
 	public ClubSeneca() {
 		this.servicioUsuarios = new ServicioUsuarios();
 
 		this.servicioConjunto = new ServicioConjunto();
 		this.servicioPartidos = new ServicioPartidos();
+		this.servicioEstadisticas = new ServicioEstadisticas(servicioPartidos);
 		this.servicioCompetencias = new ServicioCompetencias(servicioPartidos);
 		this.servicioComercio = new ServicioComercio();
 		this.servicioIndividual = new ServicioIndividual(this);
 		this.servicioTorneos = new ServicioTorneos(this);
 		this.servicioInscripcion = new ServicioInscripcion(this);
+		
 	}
 
 	public ServicioCompetencias getServicioCompetencias() {
@@ -98,7 +101,7 @@ public class ClubSeneca {
 	}
 
 	// se debe cargar en este orden: usuarios, Deportes en conjunto (equipos,
-	// competencias, etc.), lo individual, comercio. */
+	// competencias, etc.), lo individual, comercio.
 	public void cargar(Path carpetaDatos) {
 		if (!java.nio.file.Files.notExists(carpetaDatos.resolve("usuarios.csv"))) {
 		    RepositorioUsuarios.cargar(carpetaDatos, this);
@@ -161,6 +164,10 @@ public class ClubSeneca {
 	    }
 
 	    return socios;
+	}
+
+	public ServicioEstadisticas getServicioEstadisticas() {
+		return servicioEstadisticas;
 	}
 
 }

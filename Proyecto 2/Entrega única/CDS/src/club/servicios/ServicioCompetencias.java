@@ -594,7 +594,7 @@ public class ServicioCompetencias {
         return new int[] { posicionA, posicionB };
     }
 
-    private int primerCampo(EstadisticaJugador e) {
+    public static int primerCampo(EstadisticaJugador e) {
         if (e instanceof EstadisticaFutbol) {
             return ((EstadisticaFutbol) e).getGoles();
         }
@@ -604,7 +604,7 @@ public class ServicioCompetencias {
         return ((EstadisticaVoleibol) e).getAces();
     }
 
-    private int segundoCampo(EstadisticaJugador e) {
+    public static int segundoCampo(EstadisticaJugador e) {
         if (e instanceof EstadisticaFutbol) {
             return ((EstadisticaFutbol) e).getAsistencias();
         }
