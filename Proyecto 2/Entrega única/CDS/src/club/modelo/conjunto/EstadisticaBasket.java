@@ -1,4 +1,3 @@
-
 package club.modelo.conjunto;
 
 import club.modelo.usuarios.Socio;

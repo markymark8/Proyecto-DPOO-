@@ -142,7 +142,7 @@ public class PartidoInterno extends Partido {
         return rojasPorJugador.contains(login);
     }  
 
-    /** Solo para el repositorio: restaura las tarjetas que un jugador recibio en este partido. */
+    // Solo para el repositorio: restaura las tarjetas que un jugador recibio en este partido.
     public void restaurarTarjetasPartido(String login, int amarillas, boolean roja) {
         if (login == null || amarillas < 0) {
             throw new ReglaDeNegocioException("Datos inválidos para restaurar las tarjetas del partido");
@@ -155,10 +155,24 @@ public class PartidoInterno extends Partido {
         }
     }
 
-    /** Logins de los jugadores que recibieron alguna tarjeta en este partido, ordenados. */
     public java.util.Set<String> getLoginsConTarjetaPartido() {
         java.util.Set<String> logins = new java.util.TreeSet<>(amarillasPorJugador.keySet());
         logins.addAll(rojasPorJugador);
         return logins;
-    }
+	}
+
+	@Override
+	public String getNombreLocal() {
+		return local.getNombre();
+	}
+
+	@Override
+	public String getNombreVisitante() {
+		return visitante.getNombre();
+	}
+
+	@Override
+	public String getTipo() {
+		return "Interno";
+	}
 }

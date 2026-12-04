@@ -206,8 +206,7 @@ for (Turno turno : empleadoSolicitante.getTurnos()) {
                         trabajando = true;
                     }
                 }
-
-                // Considerar el nuevo horario del solicitante
+                
                 if (empleado == empleadoSolicitante &&
                     nuevaFecha.equals(fechaOriginal) &&
                     nuevaHoraInicio.compareTo(hora) <= 0 &&

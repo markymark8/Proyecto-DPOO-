@@ -135,15 +135,15 @@ public abstract class Torneo {
 	public EstadoTorneo getEstado() {
 		return estado;
 	}
-	
+
 	public LocalDate getFecha() {
-	    return fecha;
+		return fecha;
 	}
 
 	public abstract int getTarifaInscripcion();
-	
+
 	public boolean isPreferencialesLiberados() {
-	    return preferencialesLiberados;
+		return preferencialesLiberados;
 	}
 
 	public void retirar(String identificador) {
@@ -204,10 +204,10 @@ public abstract class Torneo {
 		        for (Usuario nuevo : inscripcion.getParticipantes()) {
 		            if (yaInscrito.getLogin().equals(nuevo.getLogin())) {
 		                throw new ReglaDeNegocioException(
-		                    "El participante " + nuevo.getLogin() + " ya está inscrito en este torneo");
-		            }
-		        }
-		    }
+								"El participante " + nuevo.getLogin() + " ya está inscrito en este torneo");
+					}
+				}
+			}
 		}
 		int np = contarInscripcionesPreferenciales();
 		int nr = contarInscripcionesRegulares();
@@ -222,8 +222,9 @@ public abstract class Torneo {
 			inscripciones.add(inscripcion);
 			return;
 		}
-		
-		// Decidimos que lo preferencial se vuelve regular cuando los preferenciales están llenos.
+
+		// Decidimos que lo preferencial se vuelve regular cuando los preferenciales
+		// están llenos.
 
 		if (inscripcion.isPreferencial()) {
 			comoRegular = true;

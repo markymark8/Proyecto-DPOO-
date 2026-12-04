@@ -1,4 +1,3 @@
-
 package club.modelo.conjunto;
 
 import java.time.LocalDate;
@@ -159,7 +158,6 @@ public abstract class Partido {
         estadisticas.add(estadistica);
     }
 
-    /** Solo para el repositorio: agrega una estadistica ya validada, sin aplicar las reglas de registro. */
     public void agregarEstadisticaCargada(EstadisticaJugador estadistica) {
         if (estadistica == null) {
             throw new ReglaDeNegocioException("La estadística no puede ser nula");
@@ -208,5 +206,12 @@ public abstract class Partido {
 
         return false;
     }
+    
     protected abstract boolean participaJugador(Socio socio);  
+    
+    public abstract String getNombreLocal();
+
+    public abstract String getNombreVisitante();
+
+    public abstract String getTipo();
 }

@@ -94,4 +94,19 @@ private static void validar(String idCompetencia, int jornada, int ordenFase,
     protected boolean participaJugador(Socio socio) {
         return false;
     }
+    
+    @Override
+    public String getNombreLocal() {
+        return rivalLocal.getNombre();
+    }
+
+    @Override
+    public String getNombreVisitante() {
+        return rivalVisitante.getNombre();
+    }
+
+    @Override
+    public String getTipo() {
+        return "Externo";
+    }
 }

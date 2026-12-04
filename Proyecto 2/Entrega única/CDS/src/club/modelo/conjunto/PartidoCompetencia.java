@@ -132,4 +132,9 @@ public class PartidoCompetencia extends Partido {
 	protected boolean participaJugador(Socio socio) {
 		return socio != null && inscripcion.tieneJugador(socio.getLogin());
 	}
-} 
+
+	@Override
+	public String getTipo() {
+		return "Competencia";
+	}
+}

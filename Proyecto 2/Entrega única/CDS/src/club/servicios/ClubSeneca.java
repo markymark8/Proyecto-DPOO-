@@ -129,4 +129,22 @@ public class ClubSeneca {
 		return empleados;
 	}
 
+	public Usuario autenticar(String login, String contrasena) {
+		Usuario u = buscarUsuario(login);
+		if (u == null || !u.verificarContrasena(contrasena)) {
+			return null;
+		}
+		return u;
+	}
+
+	public ArrayList<Socio> getSocios() {
+		ArrayList<Socio> socios = new ArrayList<>();
+		for (Usuario usuario : usuarios.values()) {
+			if (usuario instanceof Socio) {
+				socios.add((Socio) usuario);
+			}
+		}
+		return socios;
+	}
+
 }

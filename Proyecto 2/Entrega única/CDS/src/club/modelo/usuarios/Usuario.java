@@ -4,10 +4,6 @@ import java.security.NoSuchAlgorithmException;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 
-/**
- * Base de todos los usuarios del sistema (todos tienen login y contraseña).
- * La contraseña se guarda como hash SHA-256, nunca en claro.
- */
 public abstract class Usuario {
 
     private final String login;
@@ -54,7 +50,6 @@ public abstract class Usuario {
         return hash(contrasena).equals(contrasenaHash);
     }
 
-    /** Solo Administrador lo sobrescribe para devolver true. */
     public boolean esAdministrador() {
         return false;
     }

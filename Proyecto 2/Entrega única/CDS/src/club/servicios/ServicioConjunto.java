@@ -12,32 +12,6 @@ import club.modelo.conjunto.Posicion;
 import club.modelo.usuarios.Socio;
 import club.modelo.conjunto.IntegranteEquipo;
 
-/**
- * Servicio del módulo de deportes de conjunto. Es el único que conoce todos los equipos, por eso
- * valida las reglas que un Equipo no puede comprobar por sí solo y expone los contratos que usan
- * los otros módulos.
- *
- * Deportes: registrarDeporte guarda un deporte por su nombre; getDeporte lo busca (null si no
- * existe); getDeportes devuelve una copia de todos.
- *
- * Equipos: crearEquipo valida que los datos no sean nulos y que el cupo sea positivo, rechaza si
- * ya existe un equipo con el mismo nombre, deporte y categoría, y genera el id (EQ-001, EQ-002...).
- * agregarEquipoCargado registra un equipo leído del CSV conservando su id y ajusta el contador para
- * que los nuevos no repitan ids. darDeBajaEquipo marca el equipo como inactivo y retira a sus
- * integrantes, conservando el historial. getEquipo busca por id y devuelve null si no existe;
- * getEquipos devuelve una copia de la lista.
- *
- * Plantillas: inscribirJugador agrega un socio a un equipo y rechaza si ya pertenece a otro
- * equipo activo del mismo deporte (puede estar en equipos de deportes distintos); el resto de las
- * reglas (cupo, edad, posición, camiseta) las valida Equipo. retirarJugador retira al socio de un
- * equipo concreto.
- *
- * Consultas: getEquiposDe devuelve los equipos activos en los que el socio es integrante activo.
- *
- * Contratos con otros módulos: socioTieneEquipoActivo indica si el socio está en algún equipo
- * activo y retirarSocioDeTodosLosEquipos lo retira de todos; ambos los usa la baja de socio.
- * Los errores de negocio se lanzan como ReglaDeNegocioException.
- */
 public class ServicioConjunto {
 
     private final Map<String, Deporte> deportes;  
@@ -50,7 +24,7 @@ public class ServicioConjunto {
         this.contadorEquipos = 0;
     }
 
-    // ---------- Estructura ----------
+    //Estructura
 
     public void registrarDeporte(Deporte deporte) {
         if (deporte == null) {
@@ -71,7 +45,7 @@ public class ServicioConjunto {
         return new ArrayList<>(equipos);
     }
 
-    // ---------- Equipos ----------
+    //Equipos
 
  
     public Equipo crearEquipo(String nombre, Deporte deporte, Categoria categoria, int cupoMaximo) {
@@ -136,7 +110,7 @@ public class ServicioConjunto {
         return null;
     }
 
-    // ---------- Plantillas ----------
+    // Plantillas
 
     public void inscribirJugador(Equipo equipo, Socio socio, Posicion posicion, int numeroCamiseta) {
 
@@ -179,7 +153,7 @@ public class ServicioConjunto {
 
         equipo.retirarIntegrante(socio);
     }
-    // ---------- Consultas ----------
+    // Consultas
     public List<Equipo> getEquiposDe(Socio socio) {
     	if (socio == null) {
     	    throw new ReglaDeNegocioException("El socio no puede ser nulo");
@@ -201,8 +175,6 @@ public class ServicioConjunto {
 
         return resultado;
     }
-
-    // ---------- Contratos con otros modulos ----------
 
     public boolean socioTieneEquipoActivo(Socio socio) {
         return !getEquiposDe(socio).isEmpty();

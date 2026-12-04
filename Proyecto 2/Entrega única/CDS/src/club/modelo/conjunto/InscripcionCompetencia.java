@@ -6,11 +6,6 @@ import java.util.List;
 import club.servicios.ReglaDeNegocioException;
 import club.modelo.usuarios.Socio;
 
-/**
- * Inscripcion de un equipo del club en una competencia, con la nomina de jugadores que puede alinear.
- * Esta clase solo guarda el estado: las reglas para aceptar la inscripcion (deporte, categoria,
- * nomina minima, jugadores habilitados) las valida ServicioCompetencias.
- */
 public class InscripcionCompetencia {
 
     private final Equipo equipo;
