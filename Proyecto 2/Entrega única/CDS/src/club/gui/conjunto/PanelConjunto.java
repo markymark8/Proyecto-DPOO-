@@ -14,6 +14,7 @@ import club.gui.VentanaPrincipal;
 import club.modelo.usuarios.Administrador;
 import club.modelo.usuarios.Usuario;
 import club.servicios.ClubSeneca;
+import club.modelo.usuarios.Socio;
 
 public class PanelConjunto extends PanelModulo implements ActionListener {
 
@@ -76,6 +77,14 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 
 			panel = new PanelEquipos(club);
 
+		} else if (nombre.equals("Partidos") && usuario instanceof Administrador) {
+
+			panel = new PanelPartidos(club);
+
+		} else if (nombre.equals("Mis equipos") && usuario instanceof Socio) {
+
+			panel = new PanelMisEquipos(club, (Socio) usuario);
+
 		} else {
 
 			panel = new JPanel(new BorderLayout());
@@ -84,9 +93,7 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 		}
 
 		zonaContenido.removeAll();
-
 		zonaContenido.add(panel, BorderLayout.CENTER);
-
 		zonaContenido.revalidate();
 		zonaContenido.repaint();
 	}

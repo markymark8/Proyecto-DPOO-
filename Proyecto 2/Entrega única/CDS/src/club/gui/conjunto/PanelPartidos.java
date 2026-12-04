@@ -24,6 +24,8 @@ import club.modelo.usuarios.Socio;
 import club.servicios.ClubSeneca;
 import club.servicios.ReglaDeNegocioException;
 import club.servicios.ServicioPartidos;
+import javax.swing.SwingUtilities;
+import club.modelo.conjunto.PartidoInterno;
 
 public class PanelPartidos extends JPanel implements ActionListener {
 
@@ -300,32 +302,9 @@ public class PanelPartidos extends JPanel implements ActionListener {
 			return;
 		}
 
-		String marcadorLocalTexto = JOptionPane.showInputDialog(this, "Marcador de " + partido.getNombreLocal() + ":");
+		DialogoResultadoInterno dialogo = new DialogoResultadoInterno(SwingUtilities.getWindowAncestor(this), servicio,
+				(PartidoInterno) partido);
 
-		if (marcadorLocalTexto == null) {
-			return;
-		}
-
-		String marcadorVisitanteTexto = JOptionPane.showInputDialog(this,
-				"Marcador de " + partido.getNombreVisitante() + ":");
-
-		if (marcadorVisitanteTexto == null) {
-			return;
-		}
-
-		try {
-
-			int marcadorLocal = Integer.parseInt(marcadorLocalTexto);
-			int marcadorVisitante = Integer.parseInt(marcadorVisitanteTexto);
-
-			servicio.registrarResultado((PartidoInterno) partido, marcadorLocal, marcadorVisitante);
-
-			JOptionPane.showMessageDialog(this, "Resultado registrado correctamente.");
-
-		} catch (NumberFormatException ex) {
-
-			JOptionPane.showMessageDialog(this, "Los marcadores deben ser números enteros.", "Datos inválidos",
-					JOptionPane.ERROR_MESSAGE);
-		}
+		dialogo.setVisible(true);
 	}
 }
