@@ -81,6 +81,76 @@ public void setSocio(Socio socio) {
 public void setEmpleado(Empleado empleado) {
     this.empleado = empleado;
 }
+
+public record ResumenCobro(
+	    String seccion,
+	    double subtotal,
+	    double impuesto,
+	    double propina,
+	    int puntosRedimidos
+	) {
+	}
+
+public double calcularIngresoNeto() {
+    ResumenCobro resumen = getResumenCobro();
+
+    if (resumen == null) {
+        throw new IllegalStateException("La venta no tiene resumen de cobro.");
+    }
+
+    double pagado = getTotal();
+    double totalAntesDePuntos = pagado + resumen.puntosRedimidos();
+
+    if (totalAntesDePuntos == 0) {
+        return 0;
+    }
+
+    double productosConDescuento = resumen.subtotal() - getDescuento();
+    double proporcionPagada = pagado / totalAntesDePuntos;
+
+    return productosConDescuento * proporcionPagada;
+}
+
+	private ResumenCobro resumenCobro;
+	
+	
+	protected void registrarResumenCobro(String seccion, double subtotal,
+            double impuesto, double propina,
+            int puntosRedimidos) {
+if (resumenCobro != null) {
+throw new IllegalStateException(
+"Esta venta ya tiene un resumen de cobro."
+);
+}
+
+resumenCobro = new ResumenCobro(
+seccion, subtotal, impuesto, propina, puntosRedimidos
+);
+}
+
+public ResumenCobro getResumenCobro() {
+return resumenCobro;
+}
+
+public static venta restaurar(Date fecha, double totalPagado,
+        double descuento, int puntosGanados,
+        Socio socio, Empleado empleado,
+        ResumenCobro resumen) {
+
+venta compra = new venta(
+fecha, totalPagado, descuento, puntosGanados, socio, empleado
+);
+
+compra.registrarResumenCobro(
+resumen.seccion(),
+resumen.subtotal(),
+resumen.impuesto(),
+resumen.propina(),
+resumen.puntosRedimidos()
+);
+
+return compra;
+}
 	
 
 }

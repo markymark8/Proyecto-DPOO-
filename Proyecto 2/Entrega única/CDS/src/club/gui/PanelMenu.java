@@ -18,6 +18,22 @@ import club.modelo.usuarios.Usuario;
 import club.servicios.ClubSeneca;
 import club.gui.conjunto.PanelConjunto;
 
+import club.interfaz.comercio.PanelInventario;
+import club.interfaz.comercio.PanelMensualidades;
+import club.interfaz.comercio.PanelModuloComercio;
+import club.interfaz.comercio.PanelRevisionSugerencias;
+import club.interfaz.comercio.PanelRevisionTurnos;
+
+import javax.swing.JTabbedPane;
+
+import club.interfaz.comercio.PanelCafeteria;
+import club.interfaz.comercio.PanelCodigoDescuento;
+import club.interfaz.comercio.PanelComprasEmpleado;
+import club.interfaz.comercio.PanelPuntos;
+import club.interfaz.comercio.PanelTienda;
+import javax.swing.JOptionPane;
+import club.interfaz.comercio.PanelSolicitudTurno;
+
 public class PanelMenu extends JPanel implements ActionListener {
 
 	private final ClubSeneca club;
@@ -64,6 +80,7 @@ public class PanelMenu extends JPanel implements ActionListener {
 			agregarBoton("Visualizaciones");
 			agregarBoton("Sugerencias");
 			agregarBoton("Gestión Inventario");
+			agregarBoton("Mensualidades");
 
 		} else if (usuario instanceof Socio) {
 
@@ -96,20 +113,96 @@ public class PanelMenu extends JPanel implements ActionListener {
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
+	    String modulo = e.getActionCommand();
 
-		String modulo = e.getActionCommand();
+	    if (modulo.equals("CERRAR")) {
+	        ventana.cerrarSesion();
+	    } else if (modulo.equals("Deportes conjunto")) {
+	        ventana.mostrarModulo(modulo, new PanelConjunto(club, usuario, ventana));
+	    } else if (usuario instanceof Administrador administrador) {
+	        abrirModuloAdministrador(modulo, administrador);
+	        
+	    } else if (modulo.equals("Tienda y cafetería") && usuario instanceof Socio socio) {
+	        abrirComercioSocio(modulo, socio);
+	    } else if (modulo.equals("Tienda y cafetería") && usuario instanceof Empleado empleado) {
+	        ventana.mostrarModulo(modulo,
+	                new PanelModuloComercio(modulo, club, empleado, ventana,
+	                        new PanelComprasEmpleado(club, empleado)));
+	        
+	    } else if (modulo.equals("Mi turno") && usuario instanceof Empleado empleado) {
+	        abrirMiTurno(empleado);
+	        
+	    } else {
+	        ventana.mostrarModulo(modulo,
+	                new PanelMarcadorDePosicion(modulo, club, usuario, ventana));
+	    }
+	}
+	
+	private void abrirModuloAdministrador(String modulo, Administrador administrador) {
+	    PanelModulo pantalla;
 
-		if (modulo.equals("CERRAR")) {
+	    switch (modulo) {
+	        case "Visualizaciones" ->
+	            pantalla = new PanelVisualizacionesAdmin(club, administrador, ventana);
 
-			ventana.cerrarSesion();
+	        case "Gestión Inventario" ->
+	            pantalla = new PanelModuloComercio(modulo, club, administrador, ventana,
+	                    new PanelInventario(club));
 
-		} else if (modulo.equals("Deportes conjunto")) {
+	        case "Sugerencias" ->
+	            pantalla = new PanelModuloComercio(modulo, club, administrador, ventana,
+	                    new PanelRevisionSugerencias(club));
 
-			ventana.mostrarModulo(modulo, new PanelConjunto(club, usuario, ventana));
+	        case "Cambio de turno" ->
+	            pantalla = new PanelModuloComercio(modulo, club, administrador, ventana,
+	                    new PanelRevisionTurnos(club, administrador));
 
-		} else {
+	        case "Mensualidades" ->
+	            pantalla = new PanelModuloComercio(modulo, club, administrador, ventana,
+	                    new PanelMensualidades(club));
 
-			ventana.mostrarModulo(modulo, new PanelMarcadorDePosicion(modulo, club, usuario, ventana));
-		}
+	        default ->
+	            pantalla = new PanelMarcadorDePosicion(modulo, club, administrador, ventana);
+	    }
+
+	    ventana.mostrarModulo(modulo, pantalla);
+	}
+	
+	private void abrirComercioSocio(String modulo, Socio socio) {
+	    PanelTienda tienda = new PanelTienda(club, socio);
+	    PanelCafeteria cafeteria = new PanelCafeteria(club, socio);
+	    PanelPuntos puntos = new PanelPuntos(club, socio);
+	    PanelCodigoDescuento codigo = new PanelCodigoDescuento(socio);
+
+	    JTabbedPane pestanas = new JTabbedPane();
+	    pestanas.addTab("Tienda", tienda);
+	    pestanas.addTab("Cafetería", cafeteria);
+	    pestanas.addTab("Mis puntos", puntos);
+	    pestanas.addTab("Mi código de descuento", codigo);
+
+	    pestanas.addChangeListener(evento -> {
+	        if (pestanas.getSelectedComponent() == puntos) {
+	            puntos.actualizarSaldo();
+	        }
+	    });
+
+	    ventana.mostrarModulo(modulo,
+	            new PanelModuloComercio(modulo, club, socio, ventana, pestanas));
+	}
+	
+	private void abrirMiTurno(Empleado empleado) {
+	    Usuario responsable = club.buscarUsuario("admin");
+
+	    if (responsable instanceof Administrador administrador) {
+	        PanelSolicitudTurno solicitud = new PanelSolicitudTurno(empleado, administrador);
+
+	        ventana.mostrarModulo("Mi turno",
+	                new PanelModuloComercio("Mi turno", club, empleado, ventana, solicitud));
+	    } else {
+	        JOptionPane.showMessageDialog(this,
+	                "No se encontró al administrador encargado de revisar los cambios de turno.",
+	                "Mi turno",
+	                JOptionPane.WARNING_MESSAGE);
+	    }
 	}
 }

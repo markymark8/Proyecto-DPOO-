@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+import club.persistencia.RepositorioTurnos;
+
 import club.modelo.usuarios.Socio;
 import club.modelo.usuarios.Usuario;
 import club.servicios.ReglaDeNegocioException;
@@ -16,10 +18,15 @@ import club.persistencia.RepositorioTorneos;
 import java.util.ArrayList;
 import club.modelo.usuarios.Empleado;
 import club.persistencia.RepositorioIndividual;
+import club.persistencia.RepositorioUsuarios;
+import club.persistencia.RepositorioVentas;
+import club.persistencia.RepositorioMensualidades;
+import club.persistencia.RepositorioCambiosTurno;
+import club.persistencia.RepositorioSugerencias;
 
 public class ClubSeneca {
 
-	private final Map<String, Usuario> usuarios;
+	private final ServicioUsuarios servicioUsuarios;
 
 	private final ServicioConjunto servicioConjunto;
 	private final ServicioPartidos servicioPartidos;
@@ -30,7 +37,7 @@ public class ClubSeneca {
 	private final ServicioInscripcion servicioInscripcion;
 
 	public ClubSeneca() {
-		this.usuarios = new HashMap<>();
+		this.servicioUsuarios = new ServicioUsuarios();
 
 		this.servicioConjunto = new ServicioConjunto();
 		this.servicioPartidos = new ServicioPartidos();
@@ -46,13 +53,12 @@ public class ClubSeneca {
 	}
 
 	public void registrarUsuario(Usuario usuario) {
-		usuarios.put(usuario.getLogin(), usuario);
+	    servicioUsuarios.registrar(usuario);
 	}
 
 	public Usuario buscarUsuario(String login) {
-		return usuarios.get(login);
+	    return servicioUsuarios.buscar(login);
 	}
-
 	public ServicioConjunto getServicioConjunto() {
 		return servicioConjunto;
 	}
@@ -94,57 +100,67 @@ public class ClubSeneca {
 	// se debe cargar en este orden: usuarios, Deportes en conjunto (equipos,
 	// competencias, etc.), lo individual, comercio. */
 	public void cargar(Path carpetaDatos) {
+		if (!java.nio.file.Files.notExists(carpetaDatos.resolve("usuarios.csv"))) {
+		    RepositorioUsuarios.cargar(carpetaDatos, this);
+		}
+		RepositorioTurnos.cargar(carpetaDatos, this);
+		RepositorioCambiosTurno.cargar(carpetaDatos, this);
+		RepositorioSugerencias.cargar(carpetaDatos, this);
 		RepositorioConjunto.cargar(carpetaDatos, this);
 		RepositorioPartidos.cargar(carpetaDatos, this);
 		RepositorioCompetencias.cargar(carpetaDatos, this);
 		RepositorioEstadisticas.cargar(carpetaDatos, this);
 		RepositorioComercio.cargar(carpetaDatos, this);
+		RepositorioVentas.cargar(carpetaDatos, this);
 		RepositorioTorneos.cargar(carpetaDatos, this);
 		RepositorioIndividual.cargar(carpetaDatos, this);
 		
+		RepositorioMensualidades.cargar(carpetaDatos, this);
 	}
 
 	// cada uno debería guardar sus propios archivod
 	public void guardar(Path carpetaDatos) {
+		RepositorioUsuarios.guardar(carpetaDatos, this);
+		RepositorioTurnos.guardar(carpetaDatos, this);
+		RepositorioCambiosTurno.guardar(carpetaDatos, this);
+		RepositorioSugerencias.guardar(carpetaDatos, this);
 		RepositorioConjunto.guardar(carpetaDatos, this);
 		RepositorioPartidos.guardar(carpetaDatos, this);
 		RepositorioCompetencias.guardar(carpetaDatos, this);
 		RepositorioEstadisticas.guardar(carpetaDatos, this);
 		RepositorioComercio.guardar(carpetaDatos, this);
+		RepositorioVentas.guardar(carpetaDatos, this);
 		 RepositorioTorneos.guardar(carpetaDatos, this);
 		 RepositorioIndividual.guardar(carpetaDatos, this);
+		 RepositorioMensualidades.guardar(carpetaDatos, this);
 	}
 
 	public ArrayList<Empleado> getEmpleados() {
-
-		ArrayList<Empleado> empleados = new ArrayList<>();
-
-		for (Usuario usuario : usuarios.values()) {
-
-			if (usuario instanceof Empleado) {
-				empleados.add((Empleado) usuario);
-			}
-		}
-
-		return empleados;
+	    return servicioUsuarios.empleados();
+	}
+	
+	public Usuario autenticar(String login, String clave) {
+	    try {
+	        return servicioUsuarios.autenticar(login, clave);
+	    } catch (ReglaDeNegocioException e) {
+	        return null;
+	    }
 	}
 
-	public Usuario autenticar(String login, String contrasena) {
-		Usuario u = buscarUsuario(login);
-		if (u == null || !u.verificarContrasena(contrasena)) {
-			return null;
-		}
-		return u;
+	public ServicioUsuarios getServicioUsuarios() {
+	    return servicioUsuarios;
 	}
 
 	public ArrayList<Socio> getSocios() {
-		ArrayList<Socio> socios = new ArrayList<>();
-		for (Usuario usuario : usuarios.values()) {
-			if (usuario instanceof Socio) {
-				socios.add((Socio) usuario);
-			}
-		}
-		return socios;
+	    ArrayList<Socio> socios = new ArrayList<>();
+
+	    for (Usuario usuario : servicioUsuarios.listar()) {
+	        if (usuario instanceof Socio socio) {
+	            socios.add(socio);
+	        }
+	    }
+
+	    return socios;
 	}
 
 }

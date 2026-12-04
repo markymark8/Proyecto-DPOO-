@@ -247,6 +247,18 @@ if (comprador instanceof Socio) {
     ((Empleado) comprador).agregarVenta(this);
 }
 
+double subtotalCobrado = calcularSubtotal();
+double baseConDescuento = subtotalCobrado - getDescuento();
+double ivaCobrado = baseConDescuento * iva;
+
+registrarResumenCobro(
+    "Tienda",
+    subtotalCobrado,
+    ivaCobrado,
+    0,
+    puntosUsar
+);
+
 	confirmada = true;
 	
 }
