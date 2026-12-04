@@ -791,24 +791,6 @@ public class ConjuntoTest {
 	    club.guardar(carpeta);
 	    ClubSeneca clubCargado = new ClubSeneca();
 
-	    for (int i = 1; i <= 7; i++) {
-	        clubCargado.registrarUsuario(
-	            new Socio(
-	                "H" + i, "H" + i,
-	                Usuario.hash("1234"),
-	                LocalDate.of(2000, 1, 1)
-	            )
-	        );
-
-	        clubCargado.registrarUsuario(
-	            new Socio(
-	                "L" + i, "L" + i,
-	                Usuario.hash("1234"),
-	                LocalDate.of(2000, 1, 1)
-	            )
-	        );
-	    }
-	    
 	    clubCargado.cargar(carpeta);
 	    
 	    Equipo equipoRecuperado = clubCargado.getServicioConjunto()

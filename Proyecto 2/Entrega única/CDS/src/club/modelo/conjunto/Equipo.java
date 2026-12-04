@@ -178,7 +178,7 @@ public class Equipo {
             }
         }
     }
-    /** Solo para el repositorio: agrega un integrante ya validado en una sesion anterior. */
+    
     public void agregarIntegranteCargado(IntegranteEquipo integrante) {
         if (integrante == null) {
             throw new ReglaDeNegocioException("El integrante no puede ser nulo");
@@ -186,8 +186,8 @@ public class Equipo {
         integrantes.add(integrante);
     }
 
-    /** Solo para el repositorio: restaura el estado activo/inactivo del equipo. */
     public void setActivoCargado(boolean activo) {
         this.activo = activo;
     }
+    
 }

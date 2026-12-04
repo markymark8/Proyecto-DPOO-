@@ -461,15 +461,6 @@ public class TorneosTest {
 
 		ClubSeneca clubCargado = new ClubSeneca();
 
-		Socio mariaCargada = new Socio("maria", "maria", Usuario.hash("1234"), LocalDate.of(2000, 1, 1));
-
-		clubCargado.registrarUsuario(mariaCargada);
-		
-		clubCargado.registrarUsuario(
-		        new Socio("guillermo", "guillermo", Usuario.hash("1234"), LocalDate.of(2000, 1, 1)));
-		clubCargado.registrarUsuario(
-		        new Socio("camila", "camila", Usuario.hash("1234"), LocalDate.of(2000, 1, 1)));
-
 		clubCargado.cargar(carpeta);
 
 		assertEquals(1, clubCargado.getServicioTorneos().getTorneos().size());

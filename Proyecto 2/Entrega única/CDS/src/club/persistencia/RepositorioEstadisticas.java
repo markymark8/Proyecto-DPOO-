@@ -14,12 +14,6 @@ import club.modelo.usuarios.Socio;
 import club.servicios.ClubSeneca;
 import club.servicios.ReglaDeNegocioException;
 
-/**
- * Persistencia de estadisticas por partido y de contadores de tarjetas por partido.
- * estadisticas.csv: idPartido;login;tipo;a;b;amarillas;roja
- *   FUTBOL: a=goles b=asistencias | BASKET: a=puntos b=rebotes | VOLEIBOL: a=aces b=bloqueos
- * tarjetasPartido.csv: idPartido;login;amarillas;roja
- */
 public class RepositorioEstadisticas {
 
     private static final String ARCHIVO_ESTADISTICAS = "estadisticas.csv";

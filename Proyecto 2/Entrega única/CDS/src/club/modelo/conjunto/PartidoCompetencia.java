@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import club.modelo.usuarios.Socio;
 import club.servicios.ReglaDeNegocioException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PartidoCompetencia extends Partido {
 
@@ -136,5 +138,35 @@ public class PartidoCompetencia extends Partido {
 	@Override
 	public String getTipo() {
 		return "Competencia";
+	}
+
+	@Override
+	public int[] marcadorDe(Equipo equipo) {
+
+		if (equipo == null) {
+			return null;
+		}
+
+		if (equipo.getId().equals(getEquipoClub().getId())) {
+			return new int[] { getMarcadorClub(), getMarcadorRival() };
+		}
+
+		return null;
+	}
+
+	@Override
+	public List<EstadisticaJugador> estadisticasDe(Equipo equipo) {
+
+		List<EstadisticaJugador> resultado = new ArrayList<>();
+
+		if (equipo == null) {
+			return resultado;
+		}
+
+		if (equipo.getId().equals(getEquipoClub().getId())) {
+			resultado.addAll(getEstadisticas());
+		}
+
+		return resultado;
 	}
 }

@@ -214,4 +214,10 @@ public abstract class Partido {
     public abstract String getNombreVisitante();
 
     public abstract String getTipo();
+    
+    public abstract int[] marcadorDe(Equipo equipo);
+    
+    public abstract List<EstadisticaJugador> estadisticasDe(Equipo equipo);
+    
+    
 }
