@@ -91,6 +91,26 @@ public record ResumenCobro(
 	) {
 	}
 
+public double calcularIngresoNeto() {
+    ResumenCobro resumen = getResumenCobro();
+
+    if (resumen == null) {
+        throw new IllegalStateException("La venta no tiene resumen de cobro.");
+    }
+
+    double pagado = getTotal();
+    double totalAntesDePuntos = pagado + resumen.puntosRedimidos();
+
+    if (totalAntesDePuntos == 0) {
+        return 0;
+    }
+
+    double productosConDescuento = resumen.subtotal() - getDescuento();
+    double proporcionPagada = pagado / totalAntesDePuntos;
+
+    return productosConDescuento * proporcionPagada;
+}
+
 	private ResumenCobro resumenCobro;
 	
 	

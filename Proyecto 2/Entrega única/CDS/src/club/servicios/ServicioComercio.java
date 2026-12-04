@@ -14,6 +14,7 @@ import club.modelo.usuarios.Empleado;
 import club.modelo.usuarios.Socio;
 import modelo.ventas.Mensualidad;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class ServicioComercio {
 
@@ -225,5 +226,43 @@ public class ServicioComercio {
         }
 
         return ingreso;
+    }
+    
+    public ArrayList<IngresoDiario> calcularIngresosCincoDias(LocalDate inicio) {
+        if (inicio == null) {
+            throw new ReglaDeNegocioException("Selecciona la fecha inicial.");
+        }
+
+        ArrayList<IngresoDiario> resultado = new ArrayList<>();
+        ZoneId zona = ZoneId.systemDefault();
+
+        for (int i = 0; i < 5; i++) {
+            LocalDate dia = inicio.plusDays(i);
+            double tienda = 0;
+            double cafeteria = 0;
+
+            for (venta compra : ventas) {
+                LocalDate diaCompra = compra.getFecha().toInstant()
+                        .atZone(zona).toLocalDate();
+
+                if (diaCompra.equals(dia)) {
+                    double ingreso = compra.calcularIngresoNeto();
+                    String seccion = compra.getResumenCobro().seccion();
+
+                    switch (seccion) {
+                        case "Tienda" -> tienda += ingreso;
+                        case "Cafetería" -> cafeteria += ingreso;
+                        default -> throw new IllegalStateException(
+                                "Sección de venta desconocida: " + seccion
+                        );
+                    }
+                }
+            }
+
+            double mensualidadesDelDia = calcularIngresoMensualidades(dia);
+            resultado.add(new IngresoDiario(dia, tienda, cafeteria, mensualidadesDelDia));
+        }
+
+        return resultado;
     }
 }

@@ -118,6 +118,7 @@ public class VistaPreviaTienda {
         	perfilesPrueba.addTab("Empleado", vistaEmpleado);
         	perfilesPrueba.addTab("Administrador - Turnos", revisionTurnos);
         	perfilesPrueba.addTab("Administrador - Mensualidades", new PanelMensualidades(club));
+        	perfilesPrueba.addTab("Administrador - Ingresos", new PanelIngresos(club));
 
         	perfilesPrueba.addChangeListener(evento -> {
         	    if (perfilesPrueba.getSelectedComponent() == revisionTurnos) {
