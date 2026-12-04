@@ -81,11 +81,17 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 
 			panel = new PanelPartidos(club);
 
+		} else if (nombre.equals("Estadísticas") && usuario instanceof Administrador) {
+
+			panel = new PanelEstadisticas(club);
+
 		} else if (nombre.equals("Mis equipos") && usuario instanceof Socio) {
 
 			panel = new PanelMisEquipos(club, (Socio) usuario);
 
-		} else {
+		}
+
+		else {
 
 			panel = new JPanel(new BorderLayout());
 
