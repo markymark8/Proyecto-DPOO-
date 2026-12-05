@@ -91,7 +91,6 @@ public class PanelMenu extends JPanel implements ActionListener {
 			agregarBoton("Deportes individuales");
 			agregarBoton("Torneos");
 			agregarBoton("Tienda y cafetería");
-			agregarBoton("Mis visualizaciones");
 
 		} else if (usuario instanceof Empleado) {
 
