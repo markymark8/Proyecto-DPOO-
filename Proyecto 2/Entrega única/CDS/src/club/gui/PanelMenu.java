@@ -160,6 +160,9 @@ public class PanelMenu extends JPanel implements ActionListener {
 	        case "Mensualidades" ->
 	            pantalla = new PanelModuloComercio(modulo, club, administrador, ventana,
 	                    new PanelMensualidades(club));
+	            
+	        case "Historial" ->
+	        pantalla = new PanelHistorialAdmin(club, administrador, ventana);
 
 	        default ->
 	            pantalla = new PanelMarcadorDePosicion(modulo, club, administrador, ventana);
