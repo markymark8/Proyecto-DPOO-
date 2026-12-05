@@ -2,6 +2,8 @@ package club.servicios;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import club.modelo.conjunto.Equipo;
@@ -24,18 +26,46 @@ public class ServicioPartidos {
     private int contadorCompetencia;
     private int contadorExterno;
 
+	public ServicioPartidos() {
+		this.partidos = new ArrayList<>();
+		this.contadorPartidos = 0;
+	}
 
-    public ServicioPartidos() {
-        this.partidos = new ArrayList<>();
-        this.contadorPartidos = 0;
-    }
+	public List<Partido> getPartidos() {
+		return new ArrayList<>(partidos);
+	}
+	
+	public List<Partido> getPartidosDe(Socio socio) {
 
-    public List<Partido> getPartidos() {
-        return new ArrayList<>(partidos);
-    }
+		if (socio == null) {
+			throw new ReglaDeNegocioException("El socio no puede ser nulo");
+		}
 
-    public Partido getPartido(String id) {
-    	if (id == null) {
+		List<Partido> resultado = new ArrayList<>();
+
+		for (Partido partido : partidos) {
+			if (partido.esDe(socio)) {
+				resultado.add(partido);
+			}
+		}
+
+		Collections.sort(resultado, new Comparator<Partido>() {
+
+			@Override
+			public int compare(Partido a, Partido b) {
+				int porFecha = a.getFecha().compareTo(b.getFecha());
+				if (porFecha != 0) {
+					return porFecha;
+				}
+				return a.getId().compareTo(b.getId());
+			}
+		});
+
+		return resultado;
+	}
+
+	public Partido getPartido(String id) {
+		if (id == null) {
     	    return null;
     	}
     	for (Partido partido : partidos) {

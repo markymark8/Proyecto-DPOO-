@@ -169,4 +169,14 @@ public class PartidoCompetencia extends Partido {
 
 		return resultado;
 	}
+
+	@Override
+	public int[] marcadorDeSocio(Socio socio) {
+
+		if (socio == null || getEstadisticaJugador(socio) == null) {
+			return null;
+		}
+
+		return marcadorDe(getEquipoClub());
+	}
 }

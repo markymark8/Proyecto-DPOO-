@@ -223,6 +223,22 @@ public abstract class Partido {
     public String getIdCompetencia() {
         return null;
     }
-    
-    
+    // un partido es del socio si ya se jugó y tiene estadisticas suyas o si todavía está programado y participaría.
+	public boolean esDe(Socio socio) {
+
+		if (socio == null) {
+			return false;
+		}
+
+		if (estaJugado()) {
+			return getEstadisticaJugador(socio) != null;
+		}
+
+		return participaJugador(socio);
+	}
+	
+    public int[] marcadorDeSocio(Socio socio) {
+        return null;
+    }
+
 }

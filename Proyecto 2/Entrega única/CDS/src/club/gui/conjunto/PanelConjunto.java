@@ -82,10 +82,10 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 			panel = new PanelPartidos(club);
 
 		}
-		
+
 		else if (nombre.equals("Competencias")) {
 
-		    panel = new PanelCompetencias(club, usuario);
+			panel = new PanelCompetencias(club, usuario);
 
 		} else if (nombre.equals("Estadísticas") && usuario instanceof Administrador) {
 
@@ -94,6 +94,14 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 		} else if (nombre.equals("Mis equipos") && usuario instanceof Socio) {
 
 			panel = new PanelMisEquipos(club, (Socio) usuario);
+
+		} else if (nombre.equals("Mis partidos") && usuario instanceof Socio) {
+
+			panel = new PanelMisPartidos(club, (Socio) usuario);
+
+		} else if (nombre.equals("Mis estadísticas") && usuario instanceof Socio) {
+
+			panel = new PanelMisEstadisticas(club, (Socio) usuario);
 
 		}
 

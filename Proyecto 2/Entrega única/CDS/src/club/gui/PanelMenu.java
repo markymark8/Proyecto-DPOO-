@@ -33,6 +33,7 @@ import club.interfaz.comercio.PanelPuntos;
 import club.interfaz.comercio.PanelTienda;
 import javax.swing.JOptionPane;
 import club.interfaz.comercio.PanelSolicitudTurno;
+import club.gui.torneos.PanelTorneos;
 
 public class PanelMenu extends JPanel implements ActionListener {
 
@@ -94,6 +95,7 @@ public class PanelMenu extends JPanel implements ActionListener {
 
 			agregarBoton("Tienda y cafetería");
 			agregarBoton("Mi turno");
+			agregarBoton("Torneos");
 
 			if (usuario instanceof Entrenador) {
 				agregarBoton("Entrenamientos");
@@ -113,31 +115,31 @@ public class PanelMenu extends JPanel implements ActionListener {
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-	    String modulo = e.getActionCommand();
+		String modulo = e.getActionCommand();
 
-	    if (modulo.equals("CERRAR")) {
-	        ventana.cerrarSesion();
-	    } else if (modulo.equals("Deportes conjunto")) {
-	        ventana.mostrarModulo(modulo, new PanelConjunto(club, usuario, ventana));
-	    } else if (usuario instanceof Administrador administrador) {
-	        abrirModuloAdministrador(modulo, administrador);
-	        
-	    } else if (modulo.equals("Tienda y cafetería") && usuario instanceof Socio socio) {
-	        abrirComercioSocio(modulo, socio);
-	    } else if (modulo.equals("Tienda y cafetería") && usuario instanceof Empleado empleado) {
-	        ventana.mostrarModulo(modulo,
-	                new PanelModuloComercio(modulo, club, empleado, ventana,
-	                        new PanelComprasEmpleado(club, empleado)));
-	        
-	    } else if (modulo.equals("Mi turno") && usuario instanceof Empleado empleado) {
-	        abrirMiTurno(empleado);
-	        
-	    } else {
-	        ventana.mostrarModulo(modulo,
-	                new PanelMarcadorDePosicion(modulo, club, usuario, ventana));
-	    }
+		if (modulo.equals("CERRAR")) {
+			ventana.cerrarSesion();
+		} else if (modulo.equals("Deportes conjunto")) {
+			ventana.mostrarModulo(modulo, new PanelConjunto(club, usuario, ventana));
+		} else if (modulo.equals("Torneos")) {
+			ventana.mostrarModulo(modulo, new PanelTorneos(club, usuario, ventana));
+		} else if (usuario instanceof Administrador administrador) {
+			abrirModuloAdministrador(modulo, administrador);
+
+		} else if (modulo.equals("Tienda y cafetería") && usuario instanceof Socio socio) {
+			abrirComercioSocio(modulo, socio);
+		} else if (modulo.equals("Tienda y cafetería") && usuario instanceof Empleado empleado) {
+			ventana.mostrarModulo(modulo,
+					new PanelModuloComercio(modulo, club, empleado, ventana, new PanelComprasEmpleado(club, empleado)));
+
+		} else if (modulo.equals("Mi turno") && usuario instanceof Empleado empleado) {
+			abrirMiTurno(empleado);
+
+		} else {
+			ventana.mostrarModulo(modulo, new PanelMarcadorDePosicion(modulo, club, usuario, ventana));
+		}
 	}
-	
+
 	private void abrirModuloAdministrador(String modulo, Administrador administrador) {
 	    PanelModulo pantalla;
 

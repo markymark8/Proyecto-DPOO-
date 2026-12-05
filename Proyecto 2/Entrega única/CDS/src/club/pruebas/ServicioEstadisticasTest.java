@@ -218,4 +218,102 @@ public class ServicioEstadisticasTest {
 
 		assertArrayEquals(new int[] { 0, 1 }, se.tarjetasDe(b, null, null, null));
 	}
+	
+	@Test
+	void misEstadisticasSumanSoloMisPartidosJugados() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+		Socio yo = nomina(a, 7).get(0);
+		Socio otro = nomina(a, 7).get(1);
+ 
+		PartidoInterno p1 = sp.programarPartidoInterno(a, b, fecha);
+		sp.registrarEstadisticaFutbol(p1, yo, 2, 1);
+		sp.registrarEstadisticaFutbol(p1, otro, 1, 0);
+		sp.registrarResultado(p1, 3, 0);
+ 
+		PartidoInterno p2 = sp.programarPartidoInterno(b, a, fecha.plusDays(1));
+		sp.registrarEstadisticaFutbol(p2, yo, 1, 0);
+		sp.registrarResultado(p2, 2, 2);
+ 
+		sp.programarPartidoInterno(a, b, fecha.plusDays(2));
+ 
+		AcumuladoJugador mio = se.acumuladoDe(yo, null, null, null, null);
+ 
+		assertEquals(2, mio.getPartidos());
+		assertEquals(3, mio.getA());
+		assertEquals(1, mio.getB());
+	}
+ 
+	@Test
+	void misResultadosCuentanDesdeMiEquipoSeaLocalOVisitante() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+		Socio yo = nomina(a, 7).get(0);
+ 
+		PartidoInterno p1 = sp.programarPartidoInterno(a, b, fecha);
+		sp.registrarEstadisticaFutbol(p1, yo, 0, 0);
+		sp.registrarResultado(p1, 3, 0);
+ 
+		PartidoInterno p2 = sp.programarPartidoInterno(b, a, fecha.plusDays(1));
+		sp.registrarEstadisticaFutbol(p2, yo, 0, 0);
+		sp.registrarResultado(p2, 2, 2);
+ 
+		PartidoInterno p3 = sp.programarPartidoInterno(b, a, fecha.plusDays(2));
+		sp.registrarEstadisticaFutbol(p3, yo, 0, 0);
+		sp.registrarResultado(p3, 4, 1);
+ 
+		assertArrayEquals(new int[] { 1, 1, 1 }, se.resultadosDe(yo, null, null, null, null));
+	}
+ 
+	@Test
+	void misEstadisticasRespetanFiltrosDeFechaYDeporte() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+		Socio yo = nomina(a, 7).get(0);
+ 
+		PartidoInterno p1 = sp.programarPartidoInterno(a, b, fecha);
+		sp.registrarEstadisticaFutbol(p1, yo, 1, 0);
+		sp.registrarResultado(p1, 1, 0);
+ 
+		PartidoInterno p2 = sp.programarPartidoInterno(a, b, fecha.plusDays(5));
+		sp.registrarEstadisticaFutbol(p2, yo, 2, 0);
+		sp.registrarResultado(p2, 2, 0);
+ 
+		assertEquals(2, se.partidosJugadosDe(yo, null, null, null, null).size());
+		assertEquals(1, se.partidosJugadosDe(yo, null, null, fecha.plusDays(1), null).size());
+		assertEquals(1, se.partidosJugadosDe(yo, null, "futbol", null, fecha.plusDays(1)).size());
+		assertTrue(se.partidosJugadosDe(yo, null, "BASKET", null, null).isEmpty());
+		assertTrue(se.partidosJugadosDe(yo, "CP-999", null, null, null).isEmpty());
+ 
+		assertThrows(ReglaDeNegocioException.class,
+				() -> se.partidosJugadosDe(yo, null, null, fecha.plusDays(5), fecha));
+	}
+ 
+	@Test
+	void misTarjetasSumanAmarillasYRojas() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+		Socio yo = nomina(a, 7).get(0);
+ 
+		PartidoInterno p1 = sp.programarPartidoInterno(a, b, fecha);
+		sp.registrarTarjeta(p1, yo, TipoTarjeta.AMARILLA);
+		sp.registrarTarjeta(p1, yo, TipoTarjeta.AMARILLA);
+		sp.registrarEstadisticaFutbol(p1, yo, 0, 0);
+		sp.registrarResultado(p1, 0, 0);
+ 
+		assertArrayEquals(new int[] { 2, 1 }, se.tarjetasDe(yo, null, null, null, null));
+	}
+ 
+	@Test
+	void misEstadisticasSinPartidosYSocioNulo() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Socio yo = nomina(a, 7).get(0);
+ 
+		assertEquals(0, se.acumuladoDe(yo, null, null, null, null).getPartidos());
+		assertArrayEquals(new int[] { 0, 0, 0 }, se.resultadosDe(yo, null, null, null, null));
+		assertArrayEquals(new int[] { 0, 0 }, se.tarjetasDe(yo, null, null, null, null));
+ 
+		assertThrows(ReglaDeNegocioException.class, () -> se.partidosJugadosDe(null, null, null, null, null));
+	}
+ 
 }

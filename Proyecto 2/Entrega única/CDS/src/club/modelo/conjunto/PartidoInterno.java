@@ -147,8 +147,7 @@ public class PartidoInterno extends Partido {
 		return rojasPorJugador.contains(login);
 	}
 
-	// Solo para el repositorio: restaura las tarjetas que un jugador recibio en
-	// este partido.
+	// Solo para el repositorio: restaura las tarjetas que un jugador recibio en este partido.
 	public void restaurarTarjetasPartido(String login, int amarillas, boolean roja) {
 		if (login == null || amarillas < 0) {
 			throw new ReglaDeNegocioException("Datos inválidos para restaurar las tarjetas del partido");
@@ -223,5 +222,27 @@ public class PartidoInterno extends Partido {
 		}
 
 		return resultado;
+	}
+
+	@Override
+	public int[] marcadorDeSocio(Socio socio) {
+
+		if (socio == null || getEstadisticaJugador(socio) == null) {
+			return null;
+		}
+
+		for (EstadisticaJugador estadistica : estadisticasDe(local)) {
+			if (estadistica.getJugador().getLogin().equals(socio.getLogin())) {
+				return marcadorDe(local);
+			}
+		}
+
+		for (EstadisticaJugador estadistica : estadisticasDe(visitante)) {
+			if (estadistica.getJugador().getLogin().equals(socio.getLogin())) {
+				return marcadorDe(visitante);
+			}
+		}
+
+		return null;
 	}
 }
