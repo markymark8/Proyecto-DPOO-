@@ -165,7 +165,7 @@ public class ServicioIndividual {
                 "Cupo lleno: todas las instaalciones de las disciplina estan ocupadas en ese bloque");
     }
 
-    // Inscripciones 
+    
 
     public InscripcionAcademia inscribirEnAcademia(Socio socio, Disciplina disciplina) {
         Academia academia = buscarAcademia(disciplina);
@@ -201,7 +201,7 @@ public class ServicioIndividual {
         return nueva;
     }
 
-    // ================= Reservas (P2) =================
+    
 
   
 
@@ -229,7 +229,7 @@ public class ServicioIndividual {
         reserva.registrarIngreso();
     }
 
-    // ================= Partidos de practica
+
 
     public PartidoPractica programarPartido(Usuario usuario, Instalacion instalacion, BloqueHorario bloque,
             List<Socio> ladoA, List<Socio> ladoB) {
@@ -305,7 +305,7 @@ public class ServicioIndividual {
 
     
 
-    // ================= Métodos de Consultas y reportes =================
+    
 
     public int getRanking(Socio socio, Disciplina disciplina) {
         InscripcionAcademia insc = buscarAcademia(disciplina).getInscripcionDe(socio);
@@ -375,8 +375,110 @@ public class ServicioIndividual {
     private long contar(List<FeedbackEntrenamiento> lista, EstadoAsistencia asistencia) {
         return lista.stream().filter(f -> f.getAsistencia() == asistencia).count();
     }
+
     
+    public SesionEntrenamiento planificarSesion(Entrenador entrenador, Instalacion instalacion, BloqueHorario bloque,
+            TipoSesion tipo, List<Socio> convocados) {
+        exigir(entrenador != null, "Solo un entrenador puede planificar sesiones");
+        exigir(instalacion != null, "Debe indicar la instalacion");
+        exigir(tipo != null, "Debe indicar el tipo de sesion");
+        validarBloque(bloque);
+        exigir(instalacion.isHabilitada(), "La instalacion esta deshabilitada");
+        Disciplina disciplina = disciplinaDe(instalacion);
+        Academia academia = buscarAcademia(disciplina);
+
+        exigir(convocados != null && !convocados.isEmpty(), "Debe convocar al menos un socio");
+        exigir(tipo != TipoSesion.INDIVIDUAL || convocados.size() == 1,
+                "Una sesion individual convoca exactamente a un socio");
+        exigir(tipo != TipoSesion.GRUPAL_PEQUENA || convocados.size() >= 2,
+                "Una sesion grupal debe convocar al menos a dos socios");
+        exigir(convocados.size() <= instalacion.getCapacidad(),
+                "Los convocados superan la capacidad de la instalacion (" + instalacion.getCapacidad() + ")");
+        for (Socio s : convocados) {
+            exigir(academia.estaInscrito(s), "El socio " + s.getLogin() + " no esta inscrito en la academia de " + disciplina);
+        }
+
+        exigir(!hayChoque(instalacion, bloque), "La instalacion ya esta ocupada en ese horario");
+        exigir(instalacionesOcupadas(disciplina, bloque) < academia.getMaxInstalacionesSimultaneas(),
+                "Cupo lleno: todas las instalaciones de la disciplina estan ocupadas en ese bloque");
+        boolean entrenadorOcupado = getHistorialSesiones().stream().anyMatch(s -> s.estaActiva()
+                && s.getEntrenador().getLogin().equals(entrenador.getLogin()) && s.getBloque().seSolapaCon(bloque));
+        exigir(!entrenadorOcupado, "El entrenador ya tiene otra sesion en ese horario");
+
+        SesionEntrenamiento sesion = new SesionEntrenamiento(nuevoId(), instalacion, bloque, entrenador, tipo);
+        for (Socio s : convocados) {
+            sesion.convocar(s);
+        }
+        return agregar(sesion);
+    }
+
     
+    public void registrarFeedback(Entrenador entrenador, SesionEntrenamiento sesion, Socio socio,
+            EstadoAsistencia asistencia, Integer nota, String comentario) {
+        exigir(sesion != null, "Debe indicar la sesion");
+        exigir(entrenador != null && sesion.getEntrenador().getLogin().equals(entrenador.getLogin()),
+                "Solo el entrenador de la sesion puede registrar el feedback");
+        exigir(sesion.getEstado() != EstadoReserva.CANCELADA, "La sesion esta cancelada");
+        sesion.registrarFeedback(socio, asistencia, nota, comentario);
+        if (sesion.getFeedbacks().size() == sesion.getConvocados().size()) {
+            sesion.setEstado(EstadoReserva.FINALIZADA);
+        }
+    }
+
+    public List<SesionEntrenamiento> getSesionesDe(Entrenador entrenador) {
+        return getHistorialSesiones().stream()
+                .filter(s -> s.getEntrenador().getLogin().equals(entrenador.getLogin()))
+                .sorted(Comparator.comparing((SesionEntrenamiento s) -> s.getBloque().getInicio()).reversed())
+                .collect(Collectors.toList());
+    }
+
+    
+
+    public Academia getAcademia(Disciplina disciplina) {
+        return buscarAcademia(disciplina);
+    }
+
+   
+    public List<InscripcionAcademia> getInscripcionesDe(Socio socio) {
+        List<InscripcionAcademia> lista = new ArrayList<>();
+        for (Academia a : academias) {
+            InscripcionAcademia i = a.getInscripcionDe(socio);
+            if (i != null) {
+                lista.add(i);
+            }
+        }
+        return lista;
+    }
+
+   
+    public List<InscripcionAcademia> getRankingDeDisciplina(Disciplina disciplina) {
+        List<InscripcionAcademia> lista = new ArrayList<>(buscarAcademia(disciplina).getInscripciones());
+        lista.sort(Comparator.comparingInt(InscripcionAcademia::getPuntajeRanking).reversed());
+        return lista;
+    }
+
+    
+    public List<Reserva> getReservasDe(Usuario usuario) {
+        return reservas.stream().filter(r -> r.getResponsable().getLogin().equals(usuario.getLogin()))
+                .sorted(Comparator.comparing((Reserva r) -> r.getBloque().getInicio()).reversed())
+                .collect(Collectors.toList());
+    }
+
+    
+    public List<PartidoPractica> getPartidosDe(Socio socio) {
+        return getHistorialPartidosPractica().stream()
+                .filter(p -> contiene(p.getLadoA(), socio) || contiene(p.getLadoB(), socio))
+                .collect(Collectors.toList());
+    }
+
+    public void habilitarInstalacion(Instalacion instalacion, boolean habilitada) {
+        exigir(instalacion != null, "Debe indicar la instalacion");
+        if (habilitada) {
+            instalacion.habilitar();
+        } else {
+            instalacion.deshabilitar();
+        }
+    }
 }
 
     

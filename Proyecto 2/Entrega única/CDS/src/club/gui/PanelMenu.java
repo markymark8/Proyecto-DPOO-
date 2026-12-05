@@ -34,6 +34,8 @@ import club.interfaz.comercio.PanelTienda;
 import javax.swing.JOptionPane;
 import club.interfaz.comercio.PanelSolicitudTurno;
 import club.gui.torneos.PanelTorneos;
+import club.gui.individual.PanelEntrenamientos;
+import club.gui.individual.PanelIndividual;
 
 public class PanelMenu extends JPanel implements ActionListener {
 
@@ -123,6 +125,10 @@ public class PanelMenu extends JPanel implements ActionListener {
 			ventana.mostrarModulo(modulo, new PanelConjunto(club, usuario, ventana));
 		} else if (modulo.equals("Torneos")) {
 			ventana.mostrarModulo(modulo, new PanelTorneos(club, usuario, ventana));
+		} else if (modulo.equals("Deportes individuales")) {
+			ventana.mostrarModulo(modulo, new PanelIndividual(club, usuario, ventana));
+		} else if (modulo.equals("Entrenamientos") && usuario instanceof Entrenador) {
+			ventana.mostrarModulo(modulo, new PanelEntrenamientos(club, usuario, ventana));
 		} else if (usuario instanceof Administrador administrador) {
 			abrirModuloAdministrador(modulo, administrador);
 
