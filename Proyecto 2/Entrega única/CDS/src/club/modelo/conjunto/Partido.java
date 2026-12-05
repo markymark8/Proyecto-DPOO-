@@ -219,5 +219,10 @@ public abstract class Partido {
     
     public abstract List<EstadisticaJugador> estadisticasDe(Equipo equipo);
     
+    // Id de la competencia a la que pertenece el partido; null si es un partido interno. Sirve para que en la interfaz se pueda escoger la competencia
+    public String getIdCompetencia() {
+        return null;
+    }
+    
     
 }

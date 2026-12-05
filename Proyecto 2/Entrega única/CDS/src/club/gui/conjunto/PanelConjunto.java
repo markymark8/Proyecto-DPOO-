@@ -81,6 +81,12 @@ public class PanelConjunto extends PanelModulo implements ActionListener {
 
 			panel = new PanelPartidos(club);
 
+		}
+		
+		else if (nombre.equals("Competencias")) {
+
+		    panel = new PanelCompetencias(club, usuario);
+
 		} else if (nombre.equals("Estadísticas") && usuario instanceof Administrador) {
 
 			panel = new PanelEstadisticas(club);

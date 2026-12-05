@@ -17,12 +17,15 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+
+import club.modelo.conjunto.Competencia;
 import club.modelo.conjunto.Equipo;
 import club.modelo.conjunto.Partido;
 import club.modelo.conjunto.PartidoInterno;
 import club.modelo.usuarios.Socio;
 import club.servicios.ClubSeneca;
 import club.servicios.ReglaDeNegocioException;
+import club.servicios.ServicioCompetencias;
 import club.servicios.ServicioPartidos;
 import javax.swing.SwingUtilities;
 import club.modelo.conjunto.PartidoInterno;
@@ -37,17 +40,19 @@ public class PanelPartidos extends JPanel implements ActionListener {
 
 	private final JComboBox<String> filtroEquipo = new JComboBox<>();
 
-	private final DefaultTableModel modelo = modeloNoEditable("Fecha", "Tipo", "Local", "Visitante", "Marcador",
-			"Estado");
+	private final DefaultTableModel modelo = modeloNoEditable("Fecha", "Tipo", "Competencia", "Local", "Visitante","Marcador", "Estado");
 
 	private final JTable tabla = new JTable(modelo);
 
 	private final List<Partido> visibles = new ArrayList<>();
+	
+	private final ServicioCompetencias servicioCompetencias;
 
 	public PanelPartidos(ClubSeneca club) {
 
 		this.club = club;
 		this.servicio = club.getServicioPartidos();
+		this.servicioCompetencias = club.getServicioCompetencias();
 
 		setLayout(new BorderLayout());
 
@@ -148,8 +153,8 @@ public class PanelPartidos extends JPanel implements ActionListener {
 				marcador = partido.getMarcadorLocal() + " - " + partido.getMarcadorVisitante();
 			}
 
-			modelo.addRow(new Object[] { partido.getFecha(), partido.getTipo(), partido.getNombreLocal(),
-					partido.getNombreVisitante(), marcador, partido.getEstado() });
+			modelo.addRow(new Object[] { partido.getFecha(), partido.getTipo(), nombreCompetencia(partido),
+					partido.getNombreLocal(), partido.getNombreVisitante(), marcador, partido.getEstado() });
 		}
 	}
 
@@ -306,5 +311,14 @@ public class PanelPartidos extends JPanel implements ActionListener {
 				(PartidoInterno) partido);
 
 		dialogo.setVisible(true);
+	}
+	
+	private String nombreCompetencia(Partido partido) {
+	    String id = partido.getIdCompetencia();
+	    if (id == null) {
+	        return "-";
+	    }
+	    Competencia c = servicioCompetencias.getCompetencia(id);
+	    return (c == null) ? id : c.getNombre();
 	}
 }
