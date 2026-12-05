@@ -26,12 +26,15 @@ import org.jfree.chart.axis.NumberAxis;
 import org.jfree.chart.labels.StandardPieSectionLabelGenerator;
 import org.jfree.chart.plot.PiePlot;
 import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.renderer.category.LineAndShapeRenderer;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
 
 import club.modelo.conjunto.AcumuladoJugador;
 import club.modelo.conjunto.Competencia;
 import club.modelo.conjunto.Equipo;
+import club.modelo.conjunto.Partido;
 import club.servicios.ClubSeneca;
 import club.servicios.ReglaDeNegocioException;
 import club.servicios.ServicioEstadisticas;
@@ -52,8 +55,10 @@ public class PanelEstadisticas extends JPanel implements ActionListener {
 	private final DefaultPieDataset<String> datosResultados = new DefaultPieDataset<>();
 	private final DefaultCategoryDataset datosJugadores = new DefaultCategoryDataset();
 	private final DefaultCategoryDataset datosTarjetas = new DefaultCategoryDataset();
+	private final DefaultCategoryDataset datosEvolucion = new DefaultCategoryDataset();
 
 	private final JFreeChart graficaJugadores;
+	private final JFreeChart graficaEvolucion;
 
 	public PanelEstadisticas(ClubSeneca club) {
 
@@ -104,7 +109,7 @@ public class PanelEstadisticas extends JPanel implements ActionListener {
 
 		// GRAFICAS
 		JFreeChart pastel = ChartFactory.createPieChart("Resultados", datosResultados, true, true, false);
-		
+
 		@SuppressWarnings("unchecked")
 		PiePlot<String> plot = (PiePlot<String>) pastel.getPlot();
 		plot.setSectionPaint("Victorias", new Color(46, 160, 67));
@@ -121,14 +126,28 @@ public class PanelEstadisticas extends JPanel implements ActionListener {
 
 		JFreeChart tarjetas = ChartFactory.createBarChart("Tarjetas", "Tipo", "Cantidad", datosTarjetas,
 				PlotOrientation.VERTICAL, false, true, false);
-		
-		((NumberAxis) tarjetas.getCategoryPlot().getRangeAxis())
-		.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
 
-		JPanel graficas = new JPanel(new GridLayout(1, 3, 8, 8));
+		((NumberAxis) tarjetas.getCategoryPlot().getRangeAxis())
+				.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+
+		// Línea: goles/puntos a favor y en contra del equipo, partido a partido
+		graficaEvolucion = ChartFactory.createLineChart("Marcador por partido", "Partido (fecha)",
+				"A favor / en contra", datosEvolucion, PlotOrientation.VERTICAL, true, true, false);
+
+		CategoryPlot planoEvolucion = graficaEvolucion.getCategoryPlot();
+		((NumberAxis) planoEvolucion.getRangeAxis()).setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+		planoEvolucion.getDomainAxis().setCategoryLabelPositions(CategoryLabelPositions.UP_45);
+
+		LineAndShapeRenderer lineas = (LineAndShapeRenderer) planoEvolucion.getRenderer();
+		lineas.setDefaultShapesVisible(true);
+		lineas.setSeriesPaint(0, new Color(46, 160, 67));
+		lineas.setSeriesPaint(1, new Color(207, 34, 46));
+
+		JPanel graficas = new JPanel(new GridLayout(2, 2, 8, 8));
 		graficas.add(new ChartPanel(pastel));
 		graficas.add(new ChartPanel(graficaJugadores));
 		graficas.add(new ChartPanel(tarjetas));
+		graficas.add(new ChartPanel(graficaEvolucion));
 		add(graficas, BorderLayout.CENTER);
 
 		actualizar();
@@ -136,16 +155,17 @@ public class PanelEstadisticas extends JPanel implements ActionListener {
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-	    if ("LIMPIAR".equals(e.getActionCommand())) {
-	        campoDesde.setText("");
-	        campoHasta.setText("");
-	        comboCompetencia.setSelectedIndex(0);
-	        actualizar();
-	        return;
-	    }
+		if ("LIMPIAR".equals(e.getActionCommand())) {
+			campoDesde.setText("");
+			campoHasta.setText("");
+			comboCompetencia.setSelectedIndex(0);
+			actualizar();
+			return;
+		}
 
-	    actualizar();
+		actualizar();
 	}
+
 	private void actualizar() {
 
 		int posEquipo = comboEquipo.getSelectedIndex();
@@ -195,6 +215,20 @@ public class PanelEstadisticas extends JPanel implements ActionListener {
 			datosTarjetas.clear();
 			datosTarjetas.addValue(t[0], "Tarjetas", "Amarillas");
 			datosTarjetas.addValue(t[1], "Tarjetas", "Rojas");
+
+			datosEvolucion.clear();
+
+			List<Partido> jugados = servicio.partidosJugadosOrdenados(equipo, idCompetencia, desde, hasta);
+
+			for (int i = 0; i < jugados.size(); i++) {
+				Partido partido = jugados.get(i);
+				int[] marcador = partido.marcadorDe(equipo);
+				String partidoEtiqueta = (i + 1) + " (" + partido.getFecha().getMonthValue() + "-"
+						+ partido.getFecha().getDayOfMonth() + ")";
+
+				datosEvolucion.addValue(marcador[0], "A favor", partidoEtiqueta);
+				datosEvolucion.addValue(marcador[1], "En contra", partidoEtiqueta);
+			}
 
 		} catch (ReglaDeNegocioException ex) {
 			JOptionPane.showMessageDialog(this, ex.getMessage(), "Filtro inválido", JOptionPane.WARNING_MESSAGE);

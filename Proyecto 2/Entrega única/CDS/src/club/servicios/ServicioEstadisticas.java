@@ -52,6 +52,25 @@ public class ServicioEstadisticas {
 
 		return new int[] { victorias, empates, derrotas };
 	}
+	
+	public List<Partido> partidosJugadosOrdenados(Equipo equipo, String idCompetencia, LocalDate desde,
+			LocalDate hasta) {
+
+		List<Partido> partidos = partidosFiltrados(equipo, idCompetencia, desde, hasta);
+
+		partidos.sort(new java.util.Comparator<Partido>() {
+
+			@Override
+			public int compare(Partido a, Partido b) {
+
+				int porFecha = a.getFecha().compareTo(b.getFecha());
+
+				return porFecha != 0 ? porFecha : a.getId().compareTo(b.getId());
+			}
+		});
+
+		return partidos;
+	}
 
 	private List<Partido> partidosFiltrados(Equipo equipo, String idCompetencia, LocalDate desde, LocalDate hasta) {
 
@@ -101,7 +120,7 @@ public class ServicioEstadisticas {
 
 		return resultado;
 	}
-	
+
 	public List<AcumuladoJugador> acumuladoPorJugador(Equipo equipo, String idCompetencia, LocalDate desde,
 			LocalDate hasta) {
 
@@ -174,114 +193,114 @@ public class ServicioEstadisticas {
 		return new int[] { amarillas, rojas };
 	}
 
-		// ESTADÍSTICAS PERSONALES DEL SOCIO, para la interfaz de "Mis estadísticas"
-	
-		public List<Partido> partidosJugadosDe(Socio socio, String idCompetencia, String deporte, LocalDate desde,
-				LocalDate hasta) {
+	// ESTADÍSTICAS PERSONALES DEL SOCIO, para la interfaz de "Mis estadísticas"
 
-			if (socio == null) {
-				throw new ReglaDeNegocioException("El socio es obligatorio");
-			}
+	public List<Partido> partidosJugadosDe(Socio socio, String idCompetencia, String deporte, LocalDate desde,
+			LocalDate hasta) {
 
-			if (desde != null && hasta != null && desde.isAfter(hasta)) {
-				throw new ReglaDeNegocioException("La fecha inicial no puede ser posterior a la fecha final");
-			}
-
-			List<Partido> resultado = new ArrayList<>();
-
-			for (Partido partido : servicioPartidos.getPartidosDe(socio)) {
-
-				if (!partido.estaJugado()) {
-					continue;
-				}
-
-				if (desde != null && partido.getFecha().isBefore(desde)) {
-					continue;
-				}
-
-				if (hasta != null && partido.getFecha().isAfter(hasta)) {
-					continue;
-				}
-
-				if (idCompetencia != null && !idCompetencia.equals(partido.getIdCompetencia())) {
-					continue;
-				}
-
-				if (deporte != null && !partido.getDeporte().getNombre().equalsIgnoreCase(deporte)) {
-					continue;
-				}
-
-				resultado.add(partido);
-			}
-
-			return resultado;
+		if (socio == null) {
+			throw new ReglaDeNegocioException("El socio es obligatorio");
 		}
 
-		public AcumuladoJugador acumuladoDe(Socio socio, String idCompetencia, String deporte, LocalDate desde,
-				LocalDate hasta) {
-
-			AcumuladoJugador acumulado = new AcumuladoJugador(socio.getLogin(), socio.getNombre());
-
-			for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
-
-				EstadisticaJugador estadistica = partido.getEstadisticaJugador(socio);
-
-				acumulado.sumar(ServicioCompetencias.primerCampo(estadistica),
-						ServicioCompetencias.segundoCampo(estadistica));
-			}
-
-			return acumulado;
+		if (desde != null && hasta != null && desde.isAfter(hasta)) {
+			throw new ReglaDeNegocioException("La fecha inicial no puede ser posterior a la fecha final");
 		}
 
-		public int[] resultadosDe(Socio socio, String idCompetencia, String deporte, LocalDate desde, LocalDate hasta) {
+		List<Partido> resultado = new ArrayList<>();
 
-			int victorias = 0;
-			int empates = 0;
-			int derrotas = 0;
+		for (Partido partido : servicioPartidos.getPartidosDe(socio)) {
 
-			for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
-
-				int[] marcador = partido.marcadorDeSocio(socio);
-
-				if (marcador == null) {
-					continue;
-				}
-
-				if (marcador[0] > marcador[1]) {
-					victorias++;
-
-				} else if (marcador[0] == marcador[1]) {
-					empates++;
-
-				} else {
-					derrotas++;
-				}
+			if (!partido.estaJugado()) {
+				continue;
 			}
 
-			return new int[] { victorias, empates, derrotas };
-		}
-
-		public int[] tarjetasDe(Socio socio, String idCompetencia, String deporte, LocalDate desde, LocalDate hasta) {
-
-			int amarillas = 0;
-			int rojas = 0;
-
-			for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
-
-				EstadisticaJugador estadistica = partido.getEstadisticaJugador(socio);
-
-				if (estadistica instanceof EstadisticaFutbol) {
-
-					EstadisticaFutbol futbol = (EstadisticaFutbol) estadistica;
-
-					amarillas += futbol.getTarjetasAmarillas();
-
-					if (futbol.isTarjetaRoja()) {
-						rojas++;
-					}
-				}
+			if (desde != null && partido.getFecha().isBefore(desde)) {
+				continue;
 			}
 
-			return new int[] { amarillas, rojas };
+			if (hasta != null && partido.getFecha().isAfter(hasta)) {
+				continue;
+			}
+
+			if (idCompetencia != null && !idCompetencia.equals(partido.getIdCompetencia())) {
+				continue;
+			}
+
+			if (deporte != null && !partido.getDeporte().getNombre().equalsIgnoreCase(deporte)) {
+				continue;
+			}
+
+			resultado.add(partido);
 		}
+
+		return resultado;
+	}
+
+	public AcumuladoJugador acumuladoDe(Socio socio, String idCompetencia, String deporte, LocalDate desde,
+			LocalDate hasta) {
+
+		AcumuladoJugador acumulado = new AcumuladoJugador(socio.getLogin(), socio.getNombre());
+
+		for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
+
+			EstadisticaJugador estadistica = partido.getEstadisticaJugador(socio);
+
+			acumulado.sumar(ServicioCompetencias.primerCampo(estadistica),
+					ServicioCompetencias.segundoCampo(estadistica));
+		}
+
+		return acumulado;
+	}
+
+	public int[] resultadosDe(Socio socio, String idCompetencia, String deporte, LocalDate desde, LocalDate hasta) {
+
+		int victorias = 0;
+		int empates = 0;
+		int derrotas = 0;
+
+		for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
+
+			int[] marcador = partido.marcadorDeSocio(socio);
+
+			if (marcador == null) {
+				continue;
+			}
+
+			if (marcador[0] > marcador[1]) {
+				victorias++;
+
+			} else if (marcador[0] == marcador[1]) {
+				empates++;
+
+			} else {
+				derrotas++;
+			}
+		}
+
+		return new int[] { victorias, empates, derrotas };
+	}
+
+	public int[] tarjetasDe(Socio socio, String idCompetencia, String deporte, LocalDate desde, LocalDate hasta) {
+
+		int amarillas = 0;
+		int rojas = 0;
+
+		for (Partido partido : partidosJugadosDe(socio, idCompetencia, deporte, desde, hasta)) {
+
+			EstadisticaJugador estadistica = partido.getEstadisticaJugador(socio);
+
+			if (estadistica instanceof EstadisticaFutbol) {
+
+				EstadisticaFutbol futbol = (EstadisticaFutbol) estadistica;
+
+				amarillas += futbol.getTarjetasAmarillas();
+
+				if (futbol.isTarjetaRoja()) {
+					rojas++;
+				}
+			}
+		}
+
+		return new int[] { amarillas, rojas };
+	}
 }

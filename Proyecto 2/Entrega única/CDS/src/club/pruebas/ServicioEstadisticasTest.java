@@ -202,7 +202,7 @@ public class ServicioEstadisticasTest {
 
 		PartidoInterno p = sp.programarPartidoInterno(a, b, fecha);
 
-		// las tarjetas se registran ANTES de las estadísticas
+		// las tarjetas se registran antes de las estadísticas
 		sp.registrarTarjeta(p, na.get(0), TipoTarjeta.AMARILLA);
 		sp.registrarTarjeta(p, na.get(0), TipoTarjeta.AMARILLA);
 		sp.registrarTarjeta(p, na.get(1), TipoTarjeta.AMARILLA);
@@ -213,7 +213,7 @@ public class ServicioEstadisticasTest {
 		sp.registrarEstadisticaFutbol(p, nb.get(0), 0, 0);
 		sp.registrarResultado(p, 0, 0);
 
-		// a1 con 2 amarillas cuenta también como roja
+		// 2 amarillas cuenta también como roja
 		assertArrayEquals(new int[] { 3, 1 }, se.tarjetasDe(a, null, null, null));
 
 		assertArrayEquals(new int[] { 0, 1 }, se.tarjetasDe(b, null, null, null));
@@ -315,5 +315,38 @@ public class ServicioEstadisticasTest {
  
 		assertThrows(ReglaDeNegocioException.class, () -> se.partidosJugadosDe(null, null, null, null, null));
 	}
- 
+
+	@Test
+	void partidosOrdenadosVanDelMasAntiguoAlMasReciente() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+
+		sp.registrarResultado(sp.programarPartidoInterno(a, b, fecha.plusDays(5)), 1, 0);
+		sp.registrarResultado(sp.programarPartidoInterno(a, b, fecha), 2, 2);
+		sp.registrarResultado(sp.programarPartidoInterno(a, b, fecha.plusDays(2)), 0, 3);
+
+		List<Partido> orden = se.partidosJugadosOrdenados(a, null, null, null);
+
+		assertEquals(3, orden.size());
+		assertEquals(fecha, orden.get(0).getFecha());
+		assertEquals(fecha.plusDays(2), orden.get(1).getFecha());
+		assertEquals(fecha.plusDays(5), orden.get(2).getFecha());
+		assertArrayEquals(new int[] { 2, 2 }, orden.get(0).marcadorDe(a));
+		assertArrayEquals(new int[] { 0, 3 }, orden.get(1).marcadorDe(a));
+	}
+
+	@Test
+	void partidosOrdenadosIgnoranProgramadosYRespetanFiltros() {
+		Equipo a = equipoConJugadores("Halcones", "a", 7);
+		Equipo b = equipoConJugadores("Aguilas", "b", 7);
+
+		sp.programarPartidoInterno(a, b, fecha);
+		sp.registrarResultado(sp.programarPartidoInterno(a, b, fecha.plusDays(1)), 1, 0);
+		sp.registrarResultado(sp.programarPartidoInterno(a, b, fecha.plusDays(9)), 1, 1);
+
+		assertEquals(2, se.partidosJugadosOrdenados(a, null, null, null).size());
+		assertEquals(1, se.partidosJugadosOrdenados(a, null, null, fecha.plusDays(3)).size());
+		assertTrue(se.partidosJugadosOrdenados(a, "NO-EXISTE", null, null).isEmpty());
+		assertThrows(ReglaDeNegocioException.class, () -> se.partidosJugadosOrdenados(null, null, null, null));
+	}
 }
