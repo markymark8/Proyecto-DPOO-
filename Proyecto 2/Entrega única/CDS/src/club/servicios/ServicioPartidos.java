@@ -204,37 +204,41 @@ public class ServicioPartidos {
                 suspendidos.add(integrante);
             }
         }
-        partido.cerrar(marcadorLocal, marcadorVisitante);
+		partido.cerrar(marcadorLocal, marcadorVisitante);
 
-        for (IntegranteEquipo integrante : suspendidos) {
-            integrante.levantarSuspensionInterno();
-        }
-    }
+		for (IntegranteEquipo integrante : suspendidos) {
+			integrante.levantarSuspensionInterno();
+		}
+	}
 
-    public void agregarPartidoCargado(Partido partido) {
-    	if (partido == null) {
-            throw new ReglaDeNegocioException("El partido no puede ser nulo");
-        }
-        if (getPartido(partido.getId()) != null) {
-            throw new ReglaDeNegocioException("Ya existe un partido con el id " + partido.getId());
-        }
+	public void agregarPartidoCargado(Partido partido) {
+		if (partido == null) {
+			throw new ReglaDeNegocioException("El partido no puede ser nulo");
+		}
+		if (getPartido(partido.getId()) != null) {
+			throw new ReglaDeNegocioException("Ya existe un partido con el id " + partido.getId());
+		}
 
-        int numero;
-        try {
-            numero = Integer.parseInt(partido.getId().substring(3));
-        } catch (NumberFormatException | StringIndexOutOfBoundsException e) {
-            throw new ReglaDeNegocioException("Id de partido inválido: " + partido.getId());
-        }
+		int numero;
+		try {
+			numero = Integer.parseInt(partido.getId().substring(3));
+		} catch (NumberFormatException | StringIndexOutOfBoundsException e) {
+			throw new ReglaDeNegocioException("Id de partido inválido: " + partido.getId());
+		}
 
-        partidos.add(partido);
-        if (partido instanceof PartidoCompetencia) {
-            if (numero > contadorCompetencia) {
-                contadorCompetencia = numero;
-            }
-        } else if (numero > contadorPartidos) {
-            contadorPartidos = numero;
-        }
-    }
+		partidos.add(partido);
+		if (partido instanceof PartidoCompetencia) {
+			if (numero > contadorCompetencia) {
+				contadorCompetencia = numero;
+			}
+		} else if (partido instanceof PartidoExterno) {
+			if (numero > contadorExterno) {
+				contadorExterno = numero;
+			}
+		} else if (numero > contadorPartidos) {
+			contadorPartidos = numero;
+		}
+	}
 
     public String generarIdPartidoCompetencia() {
         return String.format("PC-%03d", contadorCompetencia + 1);
