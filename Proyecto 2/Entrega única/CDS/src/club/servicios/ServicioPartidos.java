@@ -14,6 +14,7 @@ import club.modelo.conjunto.PartidoInterno;
 import club.modelo.conjunto.TipoTarjeta;
 import club.modelo.usuarios.Socio;
 import club.modelo.conjunto.EstadisticaFutbol;
+import club.modelo.conjunto.EstadisticaJugador;
 import club.modelo.conjunto.EstadisticaBasket;
 import club.modelo.conjunto.EstadisticaVoleibol;
 import club.modelo.conjunto.PartidoExterno;
@@ -26,46 +27,47 @@ public class ServicioPartidos {
     private int contadorCompetencia;
     private int contadorExterno;
 
-	public ServicioPartidos() {
-		this.partidos = new ArrayList<>();
-		this.contadorPartidos = 0;
-	}
 
-	public List<Partido> getPartidos() {
-		return new ArrayList<>(partidos);
-	}
-	
-	public List<Partido> getPartidosDe(Socio socio) {
+    public ServicioPartidos() {
+        this.partidos = new ArrayList<>();
+        this.contadorPartidos = 0;
+    }
 
-		if (socio == null) {
-			throw new ReglaDeNegocioException("El socio no puede ser nulo");
-		}
+    public List<Partido> getPartidos() {
+        return new ArrayList<>(partidos);
+    }
 
-		List<Partido> resultado = new ArrayList<>();
+    public List<Partido> getPartidosDe(Socio socio) {
 
-		for (Partido partido : partidos) {
-			if (partido.esDe(socio)) {
-				resultado.add(partido);
-			}
-		}
+        if (socio == null) {
+            throw new ReglaDeNegocioException("El socio no puede ser nulo");
+        }
 
-		Collections.sort(resultado, new Comparator<Partido>() {
+        List<Partido> resultado = new ArrayList<>();
 
-			@Override
-			public int compare(Partido a, Partido b) {
-				int porFecha = a.getFecha().compareTo(b.getFecha());
-				if (porFecha != 0) {
-					return porFecha;
-				}
-				return a.getId().compareTo(b.getId());
-			}
-		});
+        for (Partido partido : partidos) {
+            if (partido.esDe(socio)) {
+                resultado.add(partido);
+            }
+        }
 
-		return resultado;
-	}
+        Collections.sort(resultado, new Comparator<Partido>() {
 
-	public Partido getPartido(String id) {
-		if (id == null) {
+            @Override
+            public int compare(Partido a, Partido b) {
+                int porFecha = a.getFecha().compareTo(b.getFecha());
+                if (porFecha != 0) {
+                    return porFecha;
+                }
+                return a.getId().compareTo(b.getId());
+            }
+        });
+
+        return resultado;
+    }
+
+    public Partido getPartido(String id) {
+    	if (id == null) {
     	    return null;
     	}
     	for (Partido partido : partidos) {
@@ -309,7 +311,8 @@ public class ServicioPartidos {
             );
         }
 
-        // Las tarjetas solo se registran en partidos internos; en competencia quedan en 0
+        exigirNoSuspendidoEnCompetencia(partido, socio);
+        
         int amarillas = 0;
         boolean roja = false;
         if (partido instanceof PartidoInterno) {
@@ -329,6 +332,106 @@ public class ServicioPartidos {
         partido.agregarEstadistica(estadistica);
     }
     
+    public void registrarEstadisticaFutbolCompetencia(PartidoCompetencia partido, Socio socio, int goles,
+            int asistencias, int amarillas, boolean roja) {
+
+        if (partido == null || socio == null) {
+            throw new ReglaDeNegocioException("El partido y el jugador son obligatorios");
+        }
+
+        if (!partido.getDeporte().usaTarjetas()) {
+            throw new ReglaDeNegocioException("Este deporte no registra tarjetas");
+        }
+
+        exigirNoSuspendidoEnCompetencia(partido, socio);
+
+        partido.agregarEstadistica(new EstadisticaFutbol(socio, goles, asistencias, amarillas, roja));
+    }
+    
+    public boolean estaSuspendidoEnCompetencia(PartidoCompetencia objetivo, Socio socio) {
+
+        if (objetivo == null || socio == null) {
+            throw new ReglaDeNegocioException("El partido y el jugador son obligatorios");
+        }
+
+        if (!objetivo.getDeporte().usaTarjetas()) {
+            return false;
+        }
+
+        List<PartidoCompetencia> anteriores = new ArrayList<>();
+
+        for (Partido partido : partidos) {
+
+            if (!(partido instanceof PartidoCompetencia) || partido == objetivo) {
+                continue;
+            }
+
+            PartidoCompetencia otro = (PartidoCompetencia) partido;
+
+            boolean mismaCompetencia = otro.getIdCompetencia().equals(objetivo.getIdCompetencia());
+            boolean mismoEquipo = otro.getEquipoClub().getId().equals(objetivo.getEquipoClub().getId());
+
+            if (mismaCompetencia && mismoEquipo && otro.estaJugado() && ordenPartido(otro, objetivo) < 0) {
+                anteriores.add(otro);
+            }
+        }
+
+        Collections.sort(anteriores, new Comparator<PartidoCompetencia>() {
+
+            @Override
+            public int compare(PartidoCompetencia a, PartidoCompetencia b) {
+                return ordenPartido(a, b);
+            }
+        });
+
+        int amarillas = 0;
+        boolean suspendido = false;
+
+        for (PartidoCompetencia anterior : anteriores) {
+
+            if (suspendido) {
+                suspendido = false;
+                amarillas = 0;
+                continue;
+            }
+
+            EstadisticaJugador estadistica = anterior.getEstadisticaJugador(socio);
+
+            if (estadistica instanceof EstadisticaFutbol) {
+
+                EstadisticaFutbol futbol = (EstadisticaFutbol) estadistica;
+                amarillas += futbol.getTarjetasAmarillas();
+
+                if (futbol.isTarjetaRoja() || amarillas >= 2) {
+                    suspendido = true;
+                }
+            }
+        }
+
+        return suspendido;
+    }
+
+    private static int ordenPartido(Partido a, Partido b) {
+
+        int porFecha = a.getFecha().compareTo(b.getFecha());
+
+        if (porFecha != 0) {
+            return porFecha;
+        }
+
+        return a.getId().compareTo(b.getId());
+    }
+
+    private void exigirNoSuspendidoEnCompetencia(Partido partido, Socio socio) {
+
+        if (partido instanceof PartidoCompetencia
+                && estaSuspendidoEnCompetencia((PartidoCompetencia) partido, socio)) {
+
+            throw new ReglaDeNegocioException("El jugador " + socio.getNombre()
+                    + " está suspendido por tarjetas acumuladas en la competencia y no puede jugar este partido");
+        }
+    }
+
     public void registrarEstadisticaBasket(
             Partido partido,
             Socio socio,
