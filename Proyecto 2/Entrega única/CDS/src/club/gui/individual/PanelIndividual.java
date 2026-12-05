@@ -41,7 +41,7 @@ import club.servicios.ClubSeneca;
 import club.servicios.ReglaDeNegocioException;
 import club.servicios.ServicioIndividual;
 
-x
+
 public class PanelIndividual extends PanelModulo {
 
     private static final long serialVersionUID = 1L;
