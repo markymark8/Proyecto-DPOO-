@@ -7,6 +7,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,6 +67,7 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 
 	private final JComboBox<String> comboFase = new JComboBox<>();
 	private final JLabel mensajePosiciones = new JLabel(" ");
+	private final JLabel etiquetaCampeon = new JLabel(" ");
 	private final JLabel resumenSocio = new JLabel(" ");
 	private final ClubSeneca club;
 
@@ -96,6 +99,7 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 		barraFase.add(new JLabel("Fase"));
 		barraFase.add(comboFase);
 		barraFase.add(mensajePosiciones);
+		barraFase.add(etiquetaCampeon);
 		panelPosiciones.add(barraFase, BorderLayout.NORTH);
 		panelPosiciones.add(new JScrollPane(new JTable(modeloPosiciones)), BorderLayout.CENTER);
 
@@ -115,6 +119,7 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 			agregarBoton(botones, "Programar partido del club", "PARTIDO_CLUB");
 			agregarBoton(botones, "Programar partido externo", "PARTIDO_EXTERNO");
 			agregarBoton(botones, "Registrar resultado", "RESULTADO");
+			agregarBoton(botones, "Generar enfrentamientos", "GENERAR");
 			add(botones, BorderLayout.SOUTH);
 		} else {
 			add(resumenSocio, BorderLayout.SOUTH);
@@ -166,6 +171,8 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 				programarPartidoExterno();
 			} else if ("RESULTADO".equals(comando)) {
 				registrarResultado();
+			} else if ("GENERAR".equals(comando)) {
+				generarEnfrentamientos();
 			}
 
 		} catch (ReglaDeNegocioException ex) {
@@ -250,6 +257,7 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 		cargarFases();
 		cargarPartidos();
 		cargarJugadores();
+		actualizarCampeon();
 		if (socio != null) {
 			actualizarResumenSocio();
 		}
@@ -349,7 +357,6 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 		return new String[] { "Aces", "Bloqueos" };
 	}
 
-	// TODO: reemplazar por ModelosTabla cuando se haga el refactor pendiente
 	private static DefaultTableModel modeloNoEditable(String... columnas) {
 		return new DefaultTableModel(columnas, 0) {
 			@Override
@@ -422,6 +429,86 @@ public class PanelCompetencias extends JPanel implements ActionListener {
 		servicio.registrarRival(seleccionada, nombre.strip());
 
 		refrescar();
+	}
+
+	private void actualizarCampeon() {
+		String campeon = servicio.campeonDe(seleccionada);
+
+		if (campeon == null) {
+			etiquetaCampeon.setText(" ");
+		} else {
+			etiquetaCampeon.setText("Campeón: " + campeon);
+		}
+	}
+	
+	private void generarEnfrentamientos() {
+		if (!haySeleccion()) {
+			return;
+		}
+
+		List<Fase> eliminatorias = new ArrayList<>();
+
+		for (Fase f : seleccionada.getFases()) {
+			if (f.esEliminacion()) {
+				eliminatorias.add(f);
+			}
+		}
+
+		if (eliminatorias.isEmpty()) {
+			JOptionPane.showMessageDialog(this,
+					"La competencia no tiene fases de eliminación. Defina una con \"Definir fase\".");
+			return;
+		}
+
+		JComboBox<String> comboDestino = new JComboBox<>();
+
+		for (Fase f : eliminatorias) {
+			comboDestino.addItem(f.getOrden() + " - " + f.getNombre());
+		}
+
+		JTextField escenario = new JTextField(15);
+		JTextField fecha = new JTextField(15);
+
+		JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
+
+		form.add(new JLabel("Fase a generar"));
+		form.add(comboDestino);
+
+		form.add(new JLabel("Escenario"));
+		form.add(escenario);
+
+		form.add(new JLabel("Fecha (AAAA-MM-DD)"));
+		form.add(fecha);
+
+		int opcion = JOptionPane.showConfirmDialog(this, form, "Generar enfrentamientos", JOptionPane.OK_CANCEL_OPTION,
+				JOptionPane.PLAIN_MESSAGE);
+
+		if (opcion != JOptionPane.OK_OPTION) {
+			return;
+		}
+
+		LocalDate fechaPartido;
+
+		try {
+			fechaPartido = LocalDate.parse(fecha.getText().strip());
+
+		} catch (DateTimeParseException ex) {
+			JOptionPane.showMessageDialog(this, "La fecha debe tener el formato AAAA-MM-DD.", "Datos inválidos",
+					JOptionPane.ERROR_MESSAGE);
+			return;
+		}
+
+		Fase destino = eliminatorias.get(comboDestino.getSelectedIndex());
+
+		List<Partido> creados = servicio.generarEnfrentamientos(seleccionada, destino.getOrden(), fechaPartido,
+				escenario.getText().strip());
+
+		refrescar();
+
+		JOptionPane.showMessageDialog(this,
+				"Se generaron " + creados.size() + " enfrentamientos para la fase " + destino.getNombre()
+						+ ". Regístrelos en la pestaña Partidos.",
+				"Enfrentamientos generados", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	private void definirFase() {

@@ -198,6 +198,8 @@ public class DialogoResultadoCompetencia extends JDialog implements ActionListen
 					JOptionPane.ERROR_MESSAGE);
 			return;
 		}
+		
+		servicioCompetencias.validarResultado(partido, marcadorClub, marcadorRival);
 
 		List<Socio> jugadoresQueJugaron = new ArrayList<>();
 		List<Integer> valoresA = new ArrayList<>();
@@ -215,7 +217,6 @@ public class DialogoResultadoCompetencia extends JDialog implements ActionListen
 
 			Socio socio = jugadoresFila.get(fila);
 
-			// Se valida antes de escribir nada
 			if (servicioPartidos.estaSuspendidoEnCompetencia(partido, socio)) {
 				JOptionPane
 						.showMessageDialog(this,
