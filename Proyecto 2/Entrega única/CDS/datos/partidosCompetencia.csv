@@ -1,4 +1,11 @@
 id;idCompetencia;jornada;ordenFase;idEquipo;rival;clubEsLocal;escenario;fecha;estado;marcadorLocal;marcadorVisitante
 PC-001;CP-001;1;1;EQ-001;Colegio San Jorge;true;Cancha Los Pinos;2026-10-10;JUGADO;2;1
 PC-002;CP-001;2;1;EQ-001;Club Atletico Norte;false;Estadio Norte;2026-10-24;JUGADO;0;0
-PC-003;CP-001;3;1;EQ-001;Colegio San Jorge;true;Cancha Los Pinos;2026-11-20;PROGRAMADO;0;0
+PC-003;CP-001;3;1;EQ-001;Colegio San Jorge;true;Cancha Los Pinos;2026-11-20;JUGADO;3;1
+PC-004;CP-001;4;1;EQ-001;Colegio San Jorge;false;Cancha Andes;2026-12-04;JUGADO;1;3
+PC-005;CP-001;5;1;EQ-001;Colegio San Jorge;true;Cancha Andes;2026-12-07;JUGADO;1;1
+PC-006;CP-002;1;1;EQ-002;Javeriana Basket;true;Cancha Andes;2026-12-05;JUGADO;90;87
+PC-007;CP-003;1;1;EQ-001;Nacional FC;true;Cancha Andes;2026-12-05;JUGADO;2;0
+PC-008;CP-003;1;1;EQ-001;Javeriana FC;false;Cancha Javeriana;2026-12-10;JUGADO;1;1
+PC-009;CP-003;3;1;EQ-001;Sábana FC;true;Cancha Andes;2026-12-15;JUGADO;3;0
+PC-010;CP-003;4;1;EQ-001;Nacional FC;false;Cancha Nacho;2026-12-20;JUGADO;0;5

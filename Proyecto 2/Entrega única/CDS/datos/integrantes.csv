@@ -10,6 +10,10 @@ EQ-001;jug13;MEDIOCAMPISTA;7;2026-09-03;true;0;false
 EQ-001;jug14;DELANTERO;10;2026-09-03;true;0;false
 EQ-002;jug01;BASE;5;2026-09-05;true;0;false
 EQ-002;jug06;ALERO;7;2026-09-05;true;0;false
+EQ-002;jug22;BASE;90;2026-12-05;false;0;false
+EQ-002;jug21;ALA_PIVOT;9;2026-12-05;true;0;false
+EQ-002;jug02;ESCOLTA;87;2026-12-05;true;0;false
+EQ-002;jug22;PIVOT;99;2026-12-05;true;0;false
 EQ-003;jug02;LIBERO;4;2026-09-10;true;0;false
 EQ-004;jug07;PORTERO;1;2026-09-12;true;0;false
 EQ-004;jug08;DELANTERO;9;2026-09-12;true;0;false

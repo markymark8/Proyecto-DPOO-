@@ -1,3 +1,6 @@
 idCompetencia;orden;nombre;tipo;clasificados
 CP-001;1;Fase de liga;LIGA;4
 CP-001;2;Eliminatorias;ELIMINACION;0
+CP-002;1;Fase de Liga;LIGA;2
+CP-003;1;Liguilla;LIGA;2
+CP-003;2;Final;ELIMINACION;0
